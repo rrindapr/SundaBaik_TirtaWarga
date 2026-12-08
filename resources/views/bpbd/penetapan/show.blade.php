@@ -42,6 +42,9 @@
         </span>
     </div>
 
+    {{-- PBI-25: tombol & dialog konfirmasi verifikasi bantuan pada wilayah terpilih --}}
+    @include('bpbd.penetapan.partials.verifikasi-bantuan')
+
     {{-- Ringkasan cepat --}}
     <div class="kpi-row">
         <div class="kpi">
