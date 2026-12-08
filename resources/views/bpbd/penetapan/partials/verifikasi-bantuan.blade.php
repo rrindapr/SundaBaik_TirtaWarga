@@ -1,5 +1,6 @@
 {{--
     PBI-25: Verifikasi bantuan pada wilayah terpilih melalui dialog konfirmasi.
+    PBI-27: Pencatatan & dokumentasi waktu serta nama petugas verifikasi.
     Dipisah ke partial agar perubahan di bpbd/penetapan/show.blade.php tetap minimal.
 --}}
 <link rel="stylesheet" href="{{ asset('css/bpbd-verifikasi-bantuan.css') }}">
@@ -7,6 +8,8 @@
 @php
     $formatAngka = fn ($nilai) => number_format((int) $nilai, 0, ',', '.');
     $bisaDiverifikasi = $penetapan->status_bantuan === 'Aktif';
+    $waktuVerifikasiTercatat = $penetapan->diverifikasi_at?->format('d/m/Y H.i');
+    $petugasVerifikasiTercatat = $penetapan->petugas_verifikasi;
 @endphp
 
 @if (session('verifikasi_sukses'))
@@ -26,7 +29,7 @@
     <button type="button" class="alert-close" onclick="tutupAlertVerifikasi()" aria-label="Tutup">×</button>
 </div>
 
-{{-- Panel status & tombol verifikasi wilayah terpilih --}}
+{{-- Panel status, tombol verifikasi (PBI-25), & dokumentasi petugas/waktu verifikasi (PBI-27) --}}
 @if ($bisaDiverifikasi)
     <div id="verifikasiBar" class="verifikasi-bar">
         <div class="verifikasi-bar-info">
@@ -51,6 +54,17 @@
             <div>
                 <strong>Bantuan wilayah ini sudah diverifikasi</strong>
                 <p>Penyaluran bantuan air bersih untuk wilayah {{ $laporan->alamat ?? '—' }} berstatus Dalam Pengiriman.</p>
+                {{-- PBI-27: dokumentasi waktu dan petugas verifikasi --}}
+                <dl class="verifikasi-audit">
+                    <div>
+                        <dt>Petugas Verifikasi</dt>
+                        <dd>{{ $petugasVerifikasiTercatat ?: '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt>Waktu Verifikasi</dt>
+                        <dd class="mono">{{ $waktuVerifikasiTercatat ?? '—' }}</dd>
+                    </div>
+                </dl>
             </div>
         </div>
     </div>
@@ -61,6 +75,19 @@
             <div>
                 <strong>Penyaluran bantuan telah selesai</strong>
                 <p>Bantuan air bersih untuk wilayah {{ $laporan->alamat ?? '—' }} sudah selesai disalurkan.</p>
+                @if ($petugasVerifikasiTercatat || $waktuVerifikasiTercatat)
+                    {{-- PBI-27: dokumentasi waktu dan petugas verifikasi tetap terjaga meski status sudah Selesai --}}
+                    <dl class="verifikasi-audit">
+                        <div>
+                            <dt>Petugas Verifikasi</dt>
+                            <dd>{{ $petugasVerifikasiTercatat ?: '—' }}</dd>
+                        </div>
+                        <div>
+                            <dt>Waktu Verifikasi</dt>
+                            <dd class="mono">{{ $waktuVerifikasiTercatat ?? '—' }}</dd>
+                        </div>
+                    </dl>
+                @endif
             </div>
         </div>
     </div>
@@ -86,7 +113,7 @@
             <div class="dialog-head">
                 <div>
                     <h2 id="verifikasiDialogTitle">Konfirmasi verifikasi bantuan</h2>
-                    <p>Periksa kembali data wilayah terpilih di bawah ini agar verifikasi dilakukan pada wilayah yang benar.</p>
+                    <p>Periksa kembali data wilayah terpilih di bawah ini. Nama petugas dan waktu verifikasi akan tercatat otomatis sebagai dokumentasi.</p>
                 </div>
                 <button type="button" class="dialog-close" onclick="tutupDialogVerifikasi()" aria-label="Tutup">×</button>
             </div>
@@ -115,7 +142,7 @@
                     <dd class="mono">{{ $jadwal->format('d/m/Y') }}</dd>
                 </div>
                 <div>
-                    <dt>Petugas Verifikator</dt>
+                    <dt>Petugas Verifikasi</dt>
                     <dd>{{ auth()->user()->name }}</dd>
                 </div>
                 <div>
@@ -149,12 +176,12 @@
         </form>
     </dialog>
 
-    {{-- Dialog 2: Bukti verifikasi berhasil --}}
+    {{-- Dialog 2: Bukti verifikasi berhasil (termasuk waktu & petugas verifikasi tercatat) --}}
     <dialog id="buktiVerifikasiDialog" class="dialog" aria-labelledby="buktiVerifikasiTitle">
         <div class="verifikasi-bukti-head">
             <span class="verifikasi-bukti-ico">@include('partials.icon', ['name' => 'check'])</span>
             <h2 id="buktiVerifikasiTitle">Bantuan berhasil diverifikasi</h2>
-            <p>Verifikasi telah dicatat untuk wilayah terpilih dan status bantuan diperbarui.</p>
+            <p>Waktu dan nama petugas verifikasi telah tercatat sebagai dokumentasi resmi.</p>
         </div>
 
         <dl class="dialog-summary">
@@ -183,7 +210,7 @@
                 <dd class="mono" id="buktiVerifJadwal">—</dd>
             </div>
             <div>
-                <dt>Petugas Verifikator</dt>
+                <dt>Petugas Verifikasi</dt>
                 <dd id="buktiVerifPetugas">—</dd>
             </div>
             <div>
@@ -277,7 +304,7 @@
                         isiTeks('buktiVerifKK', data.jumlah_kk_terdampak);
                         isiTeks('buktiVerifAlokasi', Number(data.alokasi_tangki_liter || 0).toLocaleString('id-ID') + ' liter');
                         isiTeks('buktiVerifJadwal', data.jadwal_distribusi);
-                        isiTeks('buktiVerifPetugas', data.petugas_verifikator);
+                        isiTeks('buktiVerifPetugas', data.petugas_verifikasi || data.petugas_verifikator);
                         isiTeks('buktiVerifStatus', data.status_bantuan);
 
                         const btnBuka = document.getElementById('btnBukaVerifikasi');
