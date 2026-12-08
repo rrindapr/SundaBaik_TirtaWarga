@@ -13,6 +13,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 // PBI-25: verifikasi bantuan pada wilayah terpilih melalui dialog konfirmasi oleh petugas BPBD.
+// PBI-27: mencatat waktu verifikasi (diverifikasi_at) dan nama petugas verifikasi (petugas_verifikasi).
 class VerifikasiBantuanController extends Controller
 {
     public function store(Request $request, PenetapanBantuan $penetapan): JsonResponse|RedirectResponse
@@ -53,11 +54,15 @@ class VerifikasiBantuanController extends Controller
         $catatanBaru = isset($validated['catatan_verifikasi'])
             ? trim((string) $validated['catatan_verifikasi'])
             : '';
+        // PBI-27: waktu dan nama petugas verifikasi selalu diambil dari server dan akun BPBD yang login.
         $waktuVerifikasi = now();
+        $petugasVerifikasi = $request->user()->name;
 
         try {
-            DB::transaction(function () use ($penetapan, $laporan, $catatanBaru, $waktuVerifikasi) {
+            DB::transaction(function () use ($penetapan, $laporan, $catatanBaru, $waktuVerifikasi, $petugasVerifikasi) {
                 $penetapan->status_bantuan = 'Dalam Pengiriman';
+                $penetapan->diverifikasi_at = $waktuVerifikasi;
+                $penetapan->petugas_verifikasi = $petugasVerifikasi;
                 if ($catatanBaru !== '') {
                     $penetapan->catatan_verifikasi = $catatanBaru;
                 }
@@ -100,14 +105,16 @@ class VerifikasiBantuanController extends Controller
             'pelapor'              => $laporan?->user?->name ?? 'Tidak diketahui',
             'alokasi_tangki_liter' => (int) $penetapan->alokasi_tangki_liter,
             'jadwal_distribusi'    => Carbon::parse($penetapan->jadwal_distribusi)->format('d/m/Y'),
-            'petugas_verifikator'  => $request->user()->name,
-            'waktu_verifikasi'     => $waktuVerifikasi->format('d/m/Y H.i'),
+            'petugas_verifikator'  => $penetapan->petugas_verifikasi,
+            'petugas_verifikasi'   => $penetapan->petugas_verifikasi,
+            'waktu_verifikasi'     => $penetapan->diverifikasi_at?->format('d/m/Y H.i') ?? $waktuVerifikasi->format('d/m/Y H.i'),
+            'diverifikasi_at'      => $penetapan->diverifikasi_at?->toIso8601String() ?? $waktuVerifikasi->toIso8601String(),
             'status_bantuan'       => $penetapan->status_bantuan,
             'status_laporan'       => $laporan ? (LaporanPaceklik::STATUS_LABELS[$laporan->status] ?? 'Diverifikasi') : 'Diverifikasi',
             'catatan_verifikasi'   => $penetapan->catatan_verifikasi ?: 'Tidak ada catatan.',
         ];
 
-        $pesanSukses = 'Bantuan untuk wilayah ' . $dataBukti['alamat'] . ' berhasil diverifikasi.';
+        $pesanSukses = 'Bantuan untuk wilayah ' . $dataBukti['alamat'] . ' berhasil diverifikasi oleh ' . $dataBukti['petugas_verifikasi'] . '.';
 
         if ($request->expectsJson()) {
             return response()->json([

@@ -11,6 +11,7 @@ class PenetapanBantuan extends Model
     use HasFactory;
 
     protected $table = 'penetapan_bantuan';
+    use \App\Models\Concerns\CatatVerifikasiBantuan;
 
     protected $fillable = [
         'laporan_id',

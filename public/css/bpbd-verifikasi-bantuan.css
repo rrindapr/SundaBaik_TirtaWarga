@@ -1,4 +1,4 @@
-/* PBI-25: Verifikasi bantuan pada wilayah terpilih melalui dialog konfirmasi (BPBD) */
+/* PBI-25 & PBI-27: Verifikasi bantuan pada wilayah terpilih & pencatatan dokumentasi verifikasi (BPBD) */
 .verifikasi-bar {
     display: flex;
     align-items: center;
@@ -69,6 +69,32 @@
 .verifikasi-bar.batal .verifikasi-bar-ico {
     background: var(--surface);
     color: #a3262a;
+}
+
+/* PBI-27: Dokumentasi petugas & waktu verifikasi */
+.verifikasi-audit {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 28px;
+    margin: 10px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid rgba(15, 27, 61, 0.08);
+}
+
+.verifikasi-audit dt {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+}
+
+.verifikasi-audit dd {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
 }
 
 .verifikasi-wilayah-box {
