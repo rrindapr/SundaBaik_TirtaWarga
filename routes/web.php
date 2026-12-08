@@ -6,6 +6,7 @@ use App\Http\Controllers\Bpbd\DashboardController as BpbdDashboardController;
 use App\Http\Controllers\Bpbd\DetailPenetapanController;
 use App\Http\Controllers\Bpbd\PenetapanBantuanController;
 use App\Http\Controllers\Bpbd\PetaKrisisController;
+use App\Http\Controllers\Bpbd\VerifikasiBantuanController;
 use App\Http\Controllers\Rt\DashboardController as RtDashboardController;
 use App\Http\Controllers\Rt\LaporanController;
 use App\Http\Controllers\Rt\PenerimaanLaporanController;
@@ -39,6 +40,7 @@ Route::middleware(['auth', EnsureRole::class . ':bpbd'])
         Route::post('/penetapan', [PenetapanBantuanController::class, 'store'])->name('penetapan.store');
         Route::get('/penetapan', [DaftarPenetapanController::class, 'index'])->name('penetapan.index');
         Route::get('/penetapan/{penetapan}', [DetailPenetapanController::class, 'show'])->whereNumber('penetapan')->name('penetapan.show');   
+        Route::post('/penetapan/{penetapan}/verifikasi', [VerifikasiBantuanController::class, 'store'])->whereNumber('penetapan')->name('penetapan.verifikasi');
     });
 
 // RT (hanya akun dengan role rt)
