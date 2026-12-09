@@ -6,6 +6,7 @@ use App\Http\Controllers\Bpbd\DashboardController as BpbdDashboardController;
 use App\Http\Controllers\Bpbd\DetailPenetapanController;
 use App\Http\Controllers\Bpbd\PenetapanBantuanController;
 use App\Http\Controllers\Bpbd\PetaKrisisController;
+use App\Http\Controllers\Bpbd\StatusLaporanController;
 use App\Http\Controllers\Bpbd\VerifikasiBantuanController;
 use App\Http\Controllers\Rt\DashboardController as RtDashboardController;
 use App\Http\Controllers\Rt\LaporanController;
@@ -35,12 +36,16 @@ Route::middleware(['auth', EnsureRole::class . ':bpbd'])
     ->name('bpbd.')
     ->group(function () {
         Route::get('/', [BpbdDashboardController::class, 'index'])->name('dashboard');
-        Route::get('/laporan', [PenetapanBantuanController::class, 'index'])->name('laporan.index');   
-        Route::get('/peta', [PetaKrisisController::class, 'index'])->name('peta.index');     
+        Route::get('/laporan', [PenetapanBantuanController::class, 'index'])->name('laporan.index');
+        Route::get('/peta', [PetaKrisisController::class, 'index'])->name('peta.index');
         Route::post('/penetapan', [PenetapanBantuanController::class, 'store'])->name('penetapan.store');
         Route::get('/penetapan', [DaftarPenetapanController::class, 'index'])->name('penetapan.index');
-        Route::get('/penetapan/{penetapan}', [DetailPenetapanController::class, 'show'])->whereNumber('penetapan')->name('penetapan.show');   
+        Route::get('/penetapan/{penetapan}', [DetailPenetapanController::class, 'show'])->whereNumber('penetapan')->name('penetapan.show');
         Route::post('/penetapan/{penetapan}/verifikasi', [VerifikasiBantuanController::class, 'store'])->whereNumber('penetapan')->name('penetapan.verifikasi');
+
+        // PBI-33: ubah status laporan (hanya urutan Menunggu → Diverifikasi → Selesai)
+        Route::patch('/laporan/{laporan}/status', [StatusLaporanController::class, 'update'])
+            ->name('laporan.status.update');
     });
 
 // RT (hanya akun dengan role rt)
@@ -49,9 +54,9 @@ Route::middleware(['auth', EnsureRole::class . ':rt'])
     ->name('rt.')
     ->group(function () {
         Route::get('/', [RtDashboardController::class, 'index'])->name('dashboard');
-        Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');   
-        Route::get('/laporan/buat', [LaporanController::class, 'create'])->name('laporan.create');              
+        Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+        Route::get('/laporan/buat', [LaporanController::class, 'create'])->name('laporan.create');
         Route::post('/laporan', [LaporanController::class, 'store'])->name('laporan.store');
         Route::post('/laporan/terima', [PenerimaanLaporanController::class, 'store'])->name('laporan.terima');
-        Route::get('/laporan/{laporan:kode}', [LaporanController::class, 'show'])->name('laporan.show');   
+        Route::get('/laporan/{laporan:kode}', [LaporanController::class, 'show'])->name('laporan.show');
     });

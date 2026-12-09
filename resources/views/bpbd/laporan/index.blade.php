@@ -77,15 +77,7 @@
                                     {{ $row->tingkat_keparahan ?? 'Sedang' }}
                                 </span>
                             </td>
-                            <td id="status-{{ $row->id }}">
-                                @if ($isAssigned)
-                                    <span class="pill ditetapkan">Ditetapkan</span>
-                                @else
-                                    <span class="pill {{ $statusClasses[$row->status] ?? '' }}">
-                                        {{ $statusLabels[$row->status] ?? 'Tidak diketahui' }}
-                                    </span>
-                                @endif
-                            </td>
+                            @include('bpbd.laporan._status', ['row' => $row, 'isAssigned' => $isAssigned])
                             <td class="cell-action">
                                 @if ($isAssigned)
                                     <span class="btn-sm done">@include('partials.icon', ['name' => 'check']) Sudah ditetapkan</span>
@@ -246,8 +238,65 @@
             if (!row) return;
 
             row.dataset.assigned = '1';
-            document.getElementById('status-' + id).innerHTML = '<span class="pill ditetapkan">Ditetapkan</span>';
+            const cell = document.getElementById('status-' + id);
+            cell.dataset.assigned = '1';
+            renderStatus(id, parseInt(cell.dataset.status, 10));
             row.querySelector('.cell-action').innerHTML = '<span class="btn-sm done">Sudah ditetapkan</span>';
+        }
+
+        // PBI-33: label dan kelas status untuk menggambar ulang sel status tanpa reload.
+        const STATUS_TEKS = {1: 'Menunggu', 2: 'Diverifikasi', 3: 'Selesai'};
+        const STATUS_KELAS = {1: 'menunggu', 2: 'diverifikasi', 3: 'selesai'};
+
+        // PBI-33: kirim permintaan perubahan status satu tingkat ke server.
+        async function ubahStatusLaporan(id, statusBaru, button) {
+            button.disabled = true;
+
+            try {
+                const response = await fetch(`{{ url('bpbd/laporan') }}/${id}/status`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    },
+                    body: JSON.stringify({ status_baru: statusBaru }),
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    renderStatus(id, result.data.status);
+                    showAlert('ok', result.message);
+                } else {
+                    const firstError = result.errors ? Object.values(result.errors)[0][0] : null;
+                    showAlert('err', firstError || result.message || 'Status gagal diubah.');
+                    button.disabled = false;
+                }
+            } catch (error) {
+                showAlert('err', 'Tidak dapat terhubung ke server. Coba lagi.');
+                button.disabled = false;
+            }
+        }
+
+        // Menggambar ulang sel status sesuai status terbaru.
+        function renderStatus(id, status) {
+            const cell = document.getElementById('status-' + id);
+            const assigned = cell.dataset.assigned === '1';
+            const berikutnya = status < 3 ? status + 1 : null;
+
+            let html = `<span class="pill ${STATUS_KELAS[status]}" data-status-pill>${STATUS_TEKS[status]}</span>`;
+
+            if (assigned) {
+                html += ' <span class="pill ditetapkan">Ditetapkan</span>';
+            }
+
+            if (berikutnya !== null) {
+                html += ` <button type="button" class="btn-sm" onclick="ubahStatusLaporan(${id}, ${berikutnya}, this)">Lanjut ke ${STATUS_TEKS[berikutnya]}</button>`;
+            }
+
+            cell.dataset.status = status;
+            cell.innerHTML = html;
         }
 
         function showAlert(type, message) {
