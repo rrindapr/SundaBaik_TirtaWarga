@@ -76,8 +76,7 @@
                                 <span class="sev {{ $severityClasses[$row->tingkat_keparahan] ?? 'sedang' }}">
                                     {{ $row->tingkat_keparahan ?? 'Sedang' }}
                                 </span>
-                            </td>
-                            <td id="status-{{ $row->id }}">
+                                                        @include('bpbd.laporan._status', ['row' => $row, 'isAssigned' => $isAssigned])
                                 @if ($isAssigned)
                                     <span class="pill ditetapkan">Ditetapkan</span>
                                 @else
@@ -241,13 +240,16 @@
             }
         }
 
-        function markRowAssigned(id) {
+                function markRowAssigned(id) {
             const row = document.getElementById('row-' + id);
             if (!row) return;
 
             row.dataset.assigned = '1';
-            document.getElementById('status-' + id).innerHTML = '<span class="pill ditetapkan">Ditetapkan</span>';
+            const cell = document.getElementById('status-' + id);
+            cell.dataset.assigned = '1';
+            renderStatus(id, parseInt(cell.dataset.status, 10));
             row.querySelector('.cell-action').innerHTML = '<span class="btn-sm done">Sudah ditetapkan</span>';
+        }
         }
 
         function showAlert(type, message) {
