@@ -3,6 +3,7 @@
 @section('title', 'Detail Laporan ' . $report->kode)
 
 @section('content')
+ <link rel="stylesheet" href="{{ asset('css/rt-riwayat-status.css') }}">   {{-- PBI-35 --}}
     @php
         // Kolom status di database berupa angka (lihat migration laporan_paceklik).
         $statusLabels  = [1 => 'Menunggu', 2 => 'Diverifikasi', 3 => 'Selesai'];
@@ -62,6 +63,9 @@
             </div>
         </div>
     </section>
+
+     {{-- PBI-35: riwayat perubahan status --}}
+    @include('rt.laporan.partials.riwayat-status')
 
     <section class="section" style="border-bottom: 0">
         <h2 class="section-title">Data Laporan</h2>

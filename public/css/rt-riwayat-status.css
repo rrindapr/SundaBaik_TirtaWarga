@@ -1,0 +1,26 @@
+/* PBI-35: riwayat perubahan status laporan (Ketua RT). File terpisah agar tidak mengubah tirtawarga.css */
+.riwayat-status { list-style: none; margin: 18px 0 0; padding: 22px 24px 8px; }
+
+.riwayat-item { position: relative; display: flex; gap: 16px; padding-bottom: 22px; }
+.riwayat-item:not(:last-child)::before {
+    content: ""; position: absolute; left: 6px; top: 18px; bottom: 0;
+    width: 2px; background: var(--line);
+}
+
+.riwayat-node {
+    flex-shrink: 0; width: 14px; height: 14px; margin-top: 4px;
+    border-radius: 50%; background: var(--surface);
+    border: 2px solid var(--muted); position: relative; z-index: 1;
+}
+.riwayat-item.terbaru .riwayat-node { border-color: var(--brand); background: var(--brand); }
+
+.riwayat-isi { flex: 1; min-width: 0; }
+.riwayat-status-baris { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.riwayat-panah { color: var(--muted); font-weight: 700; }
+.riwayat-tag {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: var(--chip); color: var(--ink-2);
+}
+
+.riwayat-judul { display: block; margin-top: 8px; font-size: 14px; }
+.riwayat-meta { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
