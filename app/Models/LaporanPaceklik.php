@@ -11,17 +11,18 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class LaporanPaceklik extends Model
 {
-    use HasFactory, \App\Models\Concerns\GeneratesKodeLaporan;
+    use HasFactory, \App\Models\Concerns\GeneratesKodeLaporan, \App\Models\Concerns\SetStatusAwalLaporan, \App\Models\Concerns\CatatLogStatusLaporan;
+    use \App\Models\Concerns\CatatTanggalLapor;
 
-    // PBI-33: status hanya boleh berubah satu tingkat, urutannya Menunggu → Diverifikasi → Selesai.
-    public const STATUS_MENUNGGU     = 1;
+    // PBI-33: urutan status Menunggu → Diverifikasi → Selesai.
+    // STATUS_MENUNGGU berasal dari trait SetStatusAwalLaporan (nilai 1).
     public const STATUS_DIVERIFIKASI = 2;
     public const STATUS_SELESAI      = 3;
 
     public const STATUS_LABELS = [
-        self::STATUS_MENUNGGU     => 'Menunggu',
-        self::STATUS_DIVERIFIKASI => 'Diverifikasi',
-        self::STATUS_SELESAI      => 'Selesai',
+        1 => 'Menunggu',
+        2 => 'Diverifikasi',
+        3 => 'Selesai',
     ];
 
     protected $table = 'laporan_paceklik';
@@ -77,7 +78,7 @@ class LaporanPaceklik extends Model
         return $this->statusBerikutnya() === $statusBaru;
     }
 
-    //PBI-33: satu-satunya jalur resmi untuk mengubah status laporan, supaya urutan selalu dijaga
+    //PBI-33: satu-satunya jalur resmi untuk mengubah status laporan dari fitur BPBD
     public function ubahStatus(int $statusBaru): void
     {
         if (! isset(self::STATUS_LABELS[$statusBaru])) {
