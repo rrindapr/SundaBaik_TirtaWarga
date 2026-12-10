@@ -44,6 +44,7 @@
 
     {{-- PBI-25: tombol & dialog konfirmasi verifikasi bantuan pada wilayah terpilih --}}
     @include('bpbd.penetapan.partials.verifikasi-bantuan')
+        @include('bpbd.penetapan.partials.tandai-diverifikasi')
         @include('bpbd.penetapan.partials.penyelesaian-bantuan')
 
     {{-- Ringkasan cepat --}}

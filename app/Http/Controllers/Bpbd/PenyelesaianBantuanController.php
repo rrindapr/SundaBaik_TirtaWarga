@@ -12,7 +12,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-// PBI-32: petugas BPBD menandai bantuan selesai disalurkan.
+// PBI-32: petugas BPBD menandai bantuan selesai disalurkan setelah air sampai ke wilayah.
+// Prasyarat: laporan sudah Diverifikasi melalui pengecekan lapangan (PBI-31).
 // Laporan berubah menjadi Selesai (3) dan Ketua RT melihat langkah "Bantuan selesai" pada riwayatnya.
 class PenyelesaianBantuanController extends Controller
 {
@@ -38,6 +39,18 @@ class PenyelesaianBantuanController extends Controller
         }
 
         $penetapan->load('laporan.user');
+
+        // PBI-32: pesan jelas bila pengecekan lapangan (PBI-31) belum dilakukan.
+        if ((int) $penetapan->laporan?->status !== LaporanPaceklik::STATUS_DIVERIFIKASI) {
+            return $this->gagal(
+                $request,
+                $penetapan,
+                'Laporan ' . ($penetapan->laporan?->kode ?? '—')
+                . ' belum Diverifikasi. Lakukan pengecekan lapangan dan tandai Diverifikasi sebelum menandai penyaluran selesai.',
+                422
+            );
+        }
+
         $laporanId = $penetapan->laporan_id;
 
         try {

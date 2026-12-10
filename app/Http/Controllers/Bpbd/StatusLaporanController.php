@@ -12,10 +12,11 @@ use Illuminate\Support\Facades\DB;
 class StatusLaporanController extends Controller
 {
     /**
-     * PBI-33: mengubah status laporan oleh petugas BPBD.
-     * Perubahan hanya diterima jika sesuai urutan Menunggu → Diverifikasi → Selesai.
-     * PBI-32: status Selesai hanya bisa ditandai dari halaman penyaluran (PenyelesaianBantuanController),
-     * supaya status penetapan bantuan ikut berubah.
+     * PBI-33 (revisi): urutan Menunggu → Diverifikasi → Selesai tetap dijaga oleh
+     * LaporanPaceklik::ubahStatus(). Endpoint umum ini TIDAK lagi boleh menaikkan laporan
+     * ke Diverifikasi maupun Selesai, karena keduanya punya alur sendiri di halaman penetapan:
+     *  - Diverifikasi: PBI-31 (pengecekan lapangan + penandaan)
+     *  - Selesai:      PBI-32 (penyaluran selesai)
      * Baris laporan dikunci (lockForUpdate) agar dua permintaan bersamaan tidak saling menimpa.
      */
     public function update(Request $request, LaporanPaceklik $laporan): JsonResponse
@@ -24,30 +25,34 @@ class StatusLaporanController extends Controller
             'status_baru' => 'required|integer|between:1,3',
         ]);
 
-        if ((int) $validated['status_baru'] === LaporanPaceklik::STATUS_SELESAI) {
-            return response()->json([
-                'success'      => false,
-                'message'      => 'Laporan hanya dapat ditandai Selesai dari menu penyaluran bantuan setelah bantuan tersalurkan.',
-                'kode_laporan' => $laporan->kode,
-            ], 422);
+        $statusBaru = (int) $validated['status_baru'];
+
+        if ($statusBaru === LaporanPaceklik::STATUS_DIVERIFIKASI) {
+            return $this->tolak(
+                'Laporan hanya dapat ditandai Diverifikasi dari halaman penetapan, setelah pengecekan lapangan dilakukan.',
+                $laporan
+            );
+        }
+
+        if ($statusBaru === LaporanPaceklik::STATUS_SELESAI) {
+            return $this->tolak(
+                'Laporan hanya dapat ditandai Selesai dari menu penyaluran bantuan setelah bantuan tersalurkan.',
+                $laporan
+            );
         }
 
         try {
-            $laporan = DB::transaction(function () use ($laporan, $validated) {
+            $laporan = DB::transaction(function () use ($laporan, $statusBaru) {
                 $terkunci = LaporanPaceklik::whereKey($laporan->getKey())
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                $terkunci->ubahStatus((int) $validated['status_baru']);
+                $terkunci->ubahStatus($statusBaru);
 
                 return $terkunci;
             });
         } catch (StatusLaporanTidakValidException $e) {
-            return response()->json([
-                'success'      => false,
-                'message'      => $e->getMessage(),
-                'kode_laporan' => $laporan->kode,
-            ], 422);
+            return $this->tolak($e->getMessage(), $laporan);
         }
 
         return response()->json([
@@ -62,5 +67,14 @@ class StatusLaporanController extends Controller
                 'status_berikutnya' => $laporan->statusBerikutnya(),
             ],
         ]);
+    }
+
+    private function tolak(string $pesan, LaporanPaceklik $laporan): JsonResponse
+    {
+        return response()->json([
+            'success'      => false,
+            'message'      => $pesan,
+            'kode_laporan' => $laporan->kode,
+        ], 422);
     }
 }

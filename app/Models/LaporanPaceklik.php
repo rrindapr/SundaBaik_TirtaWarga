@@ -63,6 +63,11 @@ class LaporanPaceklik extends Model
     {
         return $this->hasOne(PenetapanBantuan::class, 'laporan_id')->where('status_bantuan', 'Aktif');
     }
+        //PBI-31: hasil pengecekan lapangan (satu per laporan)
+    public function inspeksi(): HasOne
+    {
+        return $this->hasOne(InspeksiLapangan::class, 'laporan_id');
+    }
 
     //PBI-33: status tingkat berikutnya, atau null jika sudah Selesai (tahap akhir)
     public function statusBerikutnya(): ?int

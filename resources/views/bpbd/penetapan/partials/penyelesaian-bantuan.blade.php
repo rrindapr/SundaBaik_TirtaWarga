@@ -1,4 +1,8 @@
 {{-- PBI-32: petugas BPBD menandai bantuan selesai disalurkan. Dipakai di bpbd/penetapan/show.blade.php. --}}
+@php
+    $laporanDiverifikasi = (int) ($laporan?->status) === \App\Models\LaporanPaceklik::STATUS_DIVERIFIKASI;
+    $labelLaporan = \App\Models\LaporanPaceklik::STATUS_LABELS[(int) ($laporan?->status ?? 1)] ?? 'Menunggu';
+@endphp
 
 @if (session('penyelesaian_sukses'))
     <div class="alert ok" style="margin-top: 20px" role="status">
@@ -12,7 +16,7 @@
     </div>
 @endif
 
-@if ($penetapan->status_bantuan === 'Dalam Pengiriman')
+@if ($penetapan->status_bantuan === 'Dalam Pengiriman' && $laporanDiverifikasi)
     <div class="verifikasi-bar" style="margin-top: 20px">
         <div class="verifikasi-bar-info">
             <span class="verifikasi-bar-ico">@include('partials.icon', ['name' => 'check'])</span>
@@ -37,6 +41,19 @@
                 @include('partials.icon', ['name' => 'check']) Tandai Selesai
             </button>
         </form>
+    </div>
+@elseif ($penetapan->status_bantuan === 'Dalam Pengiriman')
+    <div class="verifikasi-bar" style="margin-top: 20px">
+        <div class="verifikasi-bar-info">
+            <span class="verifikasi-bar-ico">@include('partials.icon', ['name' => 'flag'])</span>
+            <div>
+                <strong>Penyaluran belum dapat ditandai selesai</strong>
+                <p>
+                    Laporan {{ $laporan->kode ?? '—' }} masih {{ $labelLaporan }}.
+                    Lakukan pengecekan lapangan dan tandai Diverifikasi terlebih dahulu.
+                </p>
+            </div>
+        </div>
     </div>
 @elseif ($penetapan->status_bantuan === 'Selesai')
     <div class="verifikasi-bar sudah" style="margin-top: 20px">

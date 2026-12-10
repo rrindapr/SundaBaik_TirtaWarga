@@ -149,9 +149,12 @@
                     <dt>Status Bantuan Baru</dt>
                     <dd><span class="pill diverifikasi">Dalam Pengiriman</span></dd>
                 </div>
-                <div>
-                    <dt>Status Laporan Baru</dt>
-                    <dd><span class="pill diverifikasi">Diverifikasi</span></dd>
+                                <div>
+                    <dt>Status Laporan Saat Ini</dt>
+                    <dd>
+                        <span class="pill menunggu">{{ \App\Models\LaporanPaceklik::STATUS_LABELS[(int) ($laporan?->status ?? 1)] ?? 'Menunggu' }}</span>
+                        <small>(ditandai setelah pengecekan lapangan)</small>
+                    </dd>
                 </div>
             </dl>
 

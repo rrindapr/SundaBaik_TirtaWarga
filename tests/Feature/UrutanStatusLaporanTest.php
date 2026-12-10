@@ -37,18 +37,27 @@ class UrutanStatusLaporanTest extends TestCase
         return User::factory()->create(['role' => 'bpbd']);
     }
 
-    public function test_menunggu_bisa_naik_ke_diverifikasi(): void
+        public function test_menunggu_tidak_bisa_naik_ke_diverifikasi_lewat_endpoint_umum(): void
     {
         $laporan = $this->buatLaporan(1);
 
         $this->ubahStatus($this->bpbd(), $laporan, 2)
-            ->assertOk()
-            ->assertJson(['success' => true, 'data' => ['status' => 2]]);
+            ->assertStatus(422)
+            ->assertJson(['success' => false]);
 
         $laporan->refresh();
-        $this->assertSame(2, $laporan->status);
-        $this->assertNotNull($laporan->diverifikasi_at);
-        $this->assertNull($laporan->selesai_at);
+        $this->assertSame(1, $laporan->status);
+        $this->assertNull($laporan->diverifikasi_at);
+    }
+
+    public function test_model_tetap_mengizinkan_menunggu_ke_diverifikasi(): void
+    {
+        // Jalur resmi PBI-31 memanggil model langsung, jadi aturan urutan di model harus tetap berlaku.
+        $laporan = $this->buatLaporan(1);
+
+        $laporan->ubahStatus(LaporanPaceklik::STATUS_DIVERIFIKASI);
+
+        $this->assertSame(2, $laporan->fresh()->status);
     }
 
         // PBI-32: Selesai hanya lewat menu penyaluran, tidak lewat endpoint status umum.

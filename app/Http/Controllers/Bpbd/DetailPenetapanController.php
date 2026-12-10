@@ -12,7 +12,7 @@ class DetailPenetapanController extends Controller
 {
     public function show(PenetapanBantuan $penetapan): View
     {
-        $penetapan->load(['laporan.user', 'laporan.logStatus']);
+                $penetapan->load(['laporan.user', 'laporan.logStatus', 'laporan.inspeksi']);
 
         $laporan = $penetapan->laporan;
 

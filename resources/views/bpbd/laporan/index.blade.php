@@ -81,7 +81,7 @@
                             <td class="cell-action">
                                                                 @if ((int) $row->status !== 1)
                                     <span class="btn-sm done">Sudah diproses</span>
-                                @elseif ($isAssigned)
+                                @elseif (!$isAssigned)
                                     <button type="button" class="btn-sm" onclick="openAssignDialog({{ $row->id }})">
                                         @include('partials.icon', ['name' => 'flag']) Tetapkan
                                     </button>

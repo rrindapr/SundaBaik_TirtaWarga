@@ -99,7 +99,7 @@ class VerifikasiBantuanTest extends TestCase
                     'alokasi_tangki_liter' => 10000,
                     'petugas_verifikator'  => 'Petugas Verifikator BPBD',
                     'status_bantuan'       => 'Dalam Pengiriman',
-                    'status_laporan'       => 'Diverifikasi',
+                    'status_laporan'       => 'Menunggu',
                     'catatan_verifikasi'   => 'Wilayah sesuai, tangki siap diberangkatkan.',
                 ],
             ])
@@ -111,15 +111,14 @@ class VerifikasiBantuanTest extends TestCase
             'catatan_verifikasi' => 'Wilayah sesuai, tangki siap diberangkatkan.',
         ]);
 
+                // PBI-31: verifikasi bantuan tidak lagi mengubah status laporan.
         $laporanTerbaru = $laporan->fresh();
-        $this->assertSame(2, $laporanTerbaru->status);
-        $this->assertNotNull($laporanTerbaru->diverifikasi_at);
+        $this->assertSame(1, $laporanTerbaru->status);
+        $this->assertNull($laporanTerbaru->diverifikasi_at);
 
-        $this->assertDatabaseHas('log_status_laporan', [
+        $this->assertDatabaseMissing('log_status_laporan', [
             'laporan_id'  => $laporan->id,
-            'status_lama' => 1,
             'status_baru' => 2,
-            'petugas'     => 'Petugas Verifikator BPBD',
         ]);
     }
 
