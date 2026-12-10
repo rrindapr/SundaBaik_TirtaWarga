@@ -16,6 +16,9 @@ class LogStatusLaporan extends Model
         'status_baru',
         'keterangan',
         'petugas',
+        'catatan',            // PBI-36
+        'catatan_oleh',       // PBI-36
+        'catatan_diubah_at',  // PBI-36
     ];
 
     protected function casts(): array
@@ -23,6 +26,7 @@ class LogStatusLaporan extends Model
         return [
             'status_lama' => 'integer',
             'status_baru' => 'integer',
+            'catatan_diubah_at' => 'datetime',
         ];
     }
 

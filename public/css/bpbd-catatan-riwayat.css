@@ -1,0 +1,15 @@
+/* PBI-36: catatan petugas BPBD pada riwayat status. File terpisah agar tidak mengubah tirtawarga.css */
+.catatan-isi { flex: 1; min-width: 0; }
+
+.catatan-box {
+    margin-top: 10px; padding: 10px 12px; border-radius: 8px;
+    background: var(--chip); border-left: 3px solid var(--brand);
+}
+.catatan-label { display: block; font-size: 11px; font-weight: 700; color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; }
+.catatan-box p { margin: 4px 0 4px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+
+.catatan-edit { margin-top: 10px; }
+.catatan-edit summary { cursor: pointer; width: fit-content; }
+.catatan-edit form { margin-top: 10px; }
+.catatan-edit .field.invalid textarea { border-color: var(--bad); }
+.catatan-hint { display: block; margin-top: 6px; color: var(--muted); font-size: 12px; }

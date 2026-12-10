@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Bpbd\CatatanRiwayatController;
 use App\Http\Controllers\Bpbd\DaftarPenetapanController;
 use App\Http\Controllers\Bpbd\DashboardController as BpbdDashboardController;
 use App\Http\Controllers\Bpbd\DetailPenetapanController;
@@ -53,6 +54,10 @@ Route::middleware(['auth', EnsureRole::class . ':bpbd'])
         // PBI-33: ubah status laporan (hanya urutan Menunggu → Diverifikasi → Selesai)
         Route::patch('/laporan/{laporan}/status', [StatusLaporanController::class, 'update'])
             ->name('laporan.status.update');
+                    // PBI-36: tambah/ubah catatan pada entri riwayat status
+        Route::patch('/riwayat/{riwayat}/catatan', [CatatanRiwayatController::class, 'update'])
+            ->whereNumber('riwayat')
+            ->name('riwayat.catatan.update');
     });
 
 // RT (hanya akun dengan role rt)
