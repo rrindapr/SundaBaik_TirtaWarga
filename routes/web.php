@@ -5,6 +5,7 @@ use App\Http\Controllers\Bpbd\DaftarPenetapanController;
 use App\Http\Controllers\Bpbd\DashboardController as BpbdDashboardController;
 use App\Http\Controllers\Bpbd\DetailPenetapanController;
 use App\Http\Controllers\Bpbd\PenetapanBantuanController;
+use App\Http\Controllers\Bpbd\PenyelesaianBantuanController;
 use App\Http\Controllers\Bpbd\PetaKrisisController;
 use App\Http\Controllers\Bpbd\StatusLaporanController;
 use App\Http\Controllers\Bpbd\VerifikasiBantuanController;
@@ -42,6 +43,8 @@ Route::middleware(['auth', EnsureRole::class . ':bpbd'])
         Route::get('/penetapan', [DaftarPenetapanController::class, 'index'])->name('penetapan.index');
         Route::get('/penetapan/{penetapan}', [DetailPenetapanController::class, 'show'])->whereNumber('penetapan')->name('penetapan.show');
         Route::post('/penetapan/{penetapan}/verifikasi', [VerifikasiBantuanController::class, 'store'])->whereNumber('penetapan')->name('penetapan.verifikasi');
+                // PBI-32: tandai bantuan selesai disalurkan (laporan menjadi Selesai)
+        Route::post('/penetapan/{penetapan}/selesai', [PenyelesaianBantuanController::class, 'store'])->whereNumber('penetapan')->name('penetapan.selesai');
 
         // PBI-33: ubah status laporan (hanya urutan Menunggu → Diverifikasi → Selesai)
         Route::patch('/laporan/{laporan}/status', [StatusLaporanController::class, 'update'])
