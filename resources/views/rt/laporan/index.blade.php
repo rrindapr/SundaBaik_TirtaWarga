@@ -3,6 +3,9 @@
 @section('title', 'Riwayat Laporan')
 
 @section('content')
+    {{-- PBI-06 --}}
+    <link rel="stylesheet" href="{{ asset('css/rt-filter-laporan.css') }}">
+
     @php
         // Kolom status di database berupa angka (lihat migration laporan_paceklik).
         $statusLabels  = [1 => 'Menunggu', 2 => 'Diverifikasi', 3 => 'Selesai'];
@@ -17,14 +20,55 @@
         <a href="{{ route('rt.laporan.create') }}" class="btn-primary">@include('partials.icon', ['name' => 'plus']) Kirim Laporan</a>
     </div>
 
-    @if ($reports->isEmpty())
+    {{-- PBI-06: filter berdasarkan rentang tanggal dan status --}}
+    @if ($punyaLaporan)
+        <form method="GET" action="{{ route('rt.laporan.index') }}" class="filter-laporan card">
+            <div class="filter-field">
+                <label for="tanggal_dari">Dari tanggal</label>
+                <input type="date" id="tanggal_dari" name="tanggal_dari" value="{{ $tanggalDari }}">
+            </div>
+            <div class="filter-field">
+                <label for="tanggal_sampai">Sampai tanggal</label>
+                <input type="date" id="tanggal_sampai" name="tanggal_sampai" value="{{ $tanggalSampai }}">
+            </div>
+            <div class="filter-field">
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    <option value="">Semua status</option>
+                    @foreach ($daftarStatus as $nilai => $label)
+                        <option value="{{ $nilai }}" @selected($statusDipilih === $nilai)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="filter-aksi">
+                <button type="submit" class="btn-primary">Terapkan Filter</button>
+                @if ($adaFilter)
+                    <a href="{{ route('rt.laporan.index') }}" class="link">Reset</a>
+                @endif
+            </div>
+        </form>
+
+        @if ($rentangTerbalik)
+            <div class="alert err filter-alert" role="alert">
+                Tanggal awal tidak boleh melebihi tanggal akhir. Filter tanggal belum diterapkan.
+            </div>
+        @endif
+    @endif
+
+    @if (! $punyaLaporan)
         <div class="empty">
             <div class="ico">@include('partials.icon', ['name' => 'list'])</div>
             <h2>Belum ada laporan</h2>
             <p>Laporan paceklik air yang Anda kirim akan muncul di sini, lengkap dengan status penanganannya dari BPBD.</p>
         </div>
+    @elseif ($reports->isEmpty())
+        <div class="empty">
+            <div class="ico">@include('partials.icon', ['name' => 'list'])</div>
+            <h2>Tidak ada laporan yang cocok</h2>
+            <p>Coba ubah rentang tanggal atau status, atau tekan Reset untuk melihat semua laporan.</p>
+        </div>
     @else
-        <div class="card table-wrap" style="margin-top: 30px">
+        <div class="card table-wrap" style="margin-top: 20px">
             <table class="data">
                 <thead>
                     <tr>
