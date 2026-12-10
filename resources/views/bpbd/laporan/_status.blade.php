@@ -1,8 +1,7 @@
-{{-- PBI-33: sel status laporan + tombol untuk naik ke tahap berikutnya (Menunggu → Diverifikasi → Selesai) --}}
+{{-- PBI-31/32: status laporan berubah otomatis. Diverifikasi saat bantuan diverifikasi; Selesai saat penyaluran ditandai selesai. --}}
 @php
-    $statusLabels     = \App\Models\LaporanPaceklik::STATUS_LABELS;
-    $statusClasses    = [1 => 'menunggu', 2 => 'diverifikasi', 3 => 'selesai'];
-    $statusBerikutnya = $row->statusBerikutnya();
+    $statusLabels  = \App\Models\LaporanPaceklik::STATUS_LABELS;
+    $statusClasses = [1 => 'menunggu', 2 => 'diverifikasi', 3 => 'selesai'];
 @endphp
 
 <td id="status-{{ $row->id }}" data-status="{{ $row->status }}" data-assigned="{{ $isAssigned ? '1' : '0' }}">
@@ -10,9 +9,7 @@
     @if ($isAssigned)
         <span class="pill ditetapkan">Ditetapkan</span>
     @endif
-    @if ($statusBerikutnya !== null)
-        <button type="button" class="btn-sm" onclick="ubahStatusLaporan({{ $row->id }}, {{ $statusBerikutnya }}, this)">
-            Lanjut ke {{ $statusLabels[$statusBerikutnya] }}
-        </button>
+    @if ((int) $row->status === 2)
+        <a class="btn-sm" href="{{ route('bpbd.penetapan.index') }}">Tandai Selesai</a>
     @endif
 </td>

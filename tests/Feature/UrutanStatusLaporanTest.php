@@ -51,15 +51,17 @@ class UrutanStatusLaporanTest extends TestCase
         $this->assertNull($laporan->selesai_at);
     }
 
-    public function test_diverifikasi_bisa_naik_ke_selesai(): void
+        // PBI-32: Selesai hanya lewat menu penyaluran, tidak lewat endpoint status umum.
+    public function test_status_selesai_tidak_bisa_diubah_lewat_endpoint_status(): void
     {
         $laporan = $this->buatLaporan(2);
 
-        $this->ubahStatus($this->bpbd(), $laporan, 3)->assertOk();
+        $this->ubahStatus($this->bpbd(), $laporan, 3)
+            ->assertStatus(422)
+            ->assertJson(['success' => false]);
 
-        $laporan->refresh();
-        $this->assertSame(3, $laporan->status);
-        $this->assertNotNull($laporan->selesai_at);
+        $this->assertSame(2, $laporan->fresh()->status);
+        $this->assertNull($laporan->fresh()->selesai_at);
     }
 
     public function test_tidak_boleh_melompat_dari_menunggu_ke_selesai(): void
@@ -106,12 +108,12 @@ class UrutanStatusLaporanTest extends TestCase
         }
     }
 
-    public function test_pesan_error_menjelaskan_urutan_status(): void
+        public function test_pesan_error_menjelaskan_urutan_status(): void
     {
-        $laporan = $this->buatLaporan(1);
+        $laporan = $this->buatLaporan(2);
 
-        $this->ubahStatus($this->bpbd(), $laporan, 3)
-            ->assertJsonPath('message', 'Status tidak bisa diubah dari Menunggu ke Selesai. Status hanya boleh berubah sesuai urutan Menunggu → Diverifikasi → Selesai.');
+        $this->ubahStatus($this->bpbd(), $laporan, 1)
+            ->assertJsonPath('message', 'Status tidak bisa diubah dari Diverifikasi ke Menunggu. Status hanya boleh berubah sesuai urutan Menunggu → Diverifikasi → Selesai.');
     }
 
     public function test_nilai_status_di_luar_rentang_ditolak_validasi(): void

@@ -279,11 +279,9 @@
             }
         }
 
-        // Menggambar ulang sel status sesuai status terbaru.
-        function renderStatus(id, status) {
+                function renderStatus(id, status) {
             const cell = document.getElementById('status-' + id);
             const assigned = cell.dataset.assigned === '1';
-            const berikutnya = status < 3 ? status + 1 : null;
 
             let html = `<span class="pill ${STATUS_KELAS[status]}" data-status-pill>${STATUS_TEKS[status]}</span>`;
 
@@ -291,8 +289,9 @@
                 html += ' <span class="pill ditetapkan">Ditetapkan</span>';
             }
 
-            if (berikutnya !== null) {
-                html += ` <button type="button" class="btn-sm" onclick="ubahStatusLaporan(${id}, ${berikutnya}, this)">Lanjut ke ${STATUS_TEKS[berikutnya]}</button>`;
+            // PBI-32: Selesai ditandai dari halaman penyaluran (bukan dari tabel).
+            if (status === 2) {
+                html += ` <a class="btn-sm" href="{{ route('bpbd.penetapan.index') }}">Tandai Selesai</a>`;
             }
 
             cell.dataset.status = status;
