@@ -104,7 +104,7 @@ class LaporanPaceklik extends Model
         $this->status = $statusBaru;
 
         if ($statusBaru === self::STATUS_DIVERIFIKASI) {
-            $this->diverifikasi_at = now();
+                        $this->diverifikasi_at ??= now();
         }
 
         if ($statusBaru === self::STATUS_SELESAI) {
