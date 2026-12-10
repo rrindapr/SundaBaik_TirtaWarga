@@ -67,7 +67,7 @@
                             </div>
                         @endif
 
-                        {{-- Titik sambung PBI-42 (foto bukti): tambahkan di bawah ini --}}
+                       
                     </div>
                 </li>
             @endforeach

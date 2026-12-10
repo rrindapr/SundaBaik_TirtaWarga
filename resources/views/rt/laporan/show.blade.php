@@ -4,6 +4,7 @@
 
 @section('content')
  <link rel="stylesheet" href="{{ asset('css/rt-riwayat-status.css') }}">   {{-- PBI-35 --}}
+     <link rel="stylesheet" href="{{ asset('css/rt-hasil-pengecekan.css') }}">   {{-- PBI-42 --}}
     @php
         // Kolom status di database berupa angka (lihat migration laporan_paceklik).
         $statusLabels  = [1 => 'Menunggu', 2 => 'Diverifikasi', 3 => 'Selesai'];
@@ -63,6 +64,8 @@
             </div>
         </div>
     </section>
+        {{-- PBI-42: hasil pengecekan lapangan petugas BPBD --}}
+    @include('rt.laporan.partials.hasil-pengecekan')
 
      {{-- PBI-35: riwayat perubahan status --}}
     @include('rt.laporan.partials.riwayat-status')
