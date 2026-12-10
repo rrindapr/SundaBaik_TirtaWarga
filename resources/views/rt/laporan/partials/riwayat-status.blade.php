@@ -51,7 +51,23 @@
                             @endif
                         </small>
 
-                        {{-- Titik sambung PBI-36 (catatan) dan PBI-42 (foto bukti): tambahkan di bawah ini --}}
+                                               {{-- PBI-36: catatan dari petugas BPBD --}}
+                        @if ($log->catatan)
+                            <div class="riwayat-catatan">
+                                <span class="riwayat-catatan-label">Catatan BPBD</span>
+                                <p>{!! nl2br(e($log->catatan)) !!}</p>
+                                @if ($log->catatan_oleh || $log->catatan_diubah_at)
+                                    <small class="mono">
+                                        {{ $log->catatan_oleh }}
+                                        @if ($log->catatan_diubah_at)
+                                            · {{ $log->catatan_diubah_at->format('d/m/Y H.i') }}
+                                        @endif
+                                    </small>
+                                @endif
+                            </div>
+                        @endif
+
+                        {{-- Titik sambung PBI-42 (foto bukti): tambahkan di bawah ini --}}
                     </div>
                 </li>
             @endforeach

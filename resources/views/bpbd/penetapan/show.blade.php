@@ -6,6 +6,7 @@
     {{-- PBI-23: style dipisah agar tidak mengubah tirtawarga.css --}}
     <link rel="stylesheet" href="{{ asset('css/bpbd-penetapan.css') }}">
     <link rel="stylesheet" href="{{ asset('css/bpbd-penetapan-detail.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/bpbd-catatan-riwayat.css') }}">   {{-- PBI-36 --}}
 
     @php
         $statusBantuanClasses = [
@@ -180,32 +181,8 @@
         </dl>
     </section>
 
-    {{-- Riwayat status laporan (PBI-34) --}}
-    <section class="section">
-        <h2 class="section-title">Riwayat Status Laporan</h2>
-        @if ($laporan && $laporan->logStatus->isNotEmpty())
-            <ol class="detail-log card">
-                @foreach ($laporan->logStatus as $log)
-                    <li>
-                        <span class="pill {{ $statusLaporanClasses[$log->status_baru] ?? '' }}">
-                            {{ $statusLaporanLabels[$log->status_baru] ?? 'Tidak diketahui' }}
-                        </span>
-                        <div>
-                            <strong>{{ $log->keterangan ?: 'Perubahan status' }}</strong>
-                            <small class="mono">
-                                {{ $log->created_at->format('d/m/Y H.i') }}
-                                @if ($log->petugas)
-                                    · {{ $log->petugas }}
-                                @endif
-                            </small>
-                        </div>
-                    </li>
-                @endforeach
-            </ol>
-        @else
-            <p class="page-sub">Belum ada riwayat status.</p>
-        @endif
-    </section>
+        {{-- Riwayat status laporan (PBI-34) + catatan petugas (PBI-36) --}}
+    @include('bpbd.penetapan.partials.riwayat-status')
 
     {{-- Penetapan lain untuk wilayah yang sama --}}
     <section class="section" style="border-bottom: 0">
