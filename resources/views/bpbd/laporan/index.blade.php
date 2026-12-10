@@ -79,9 +79,9 @@
                             </td>
                             @include('bpbd.laporan._status', ['row' => $row, 'isAssigned' => $isAssigned])
                             <td class="cell-action">
-                                @if ($isAssigned)
-                                    <span class="btn-sm done">@include('partials.icon', ['name' => 'check']) Sudah ditetapkan</span>
-                                @else
+                                                                @if ((int) $row->status !== 1)
+                                    <span class="btn-sm done">Sudah diproses</span>
+                                @elseif ($isAssigned)
                                     <button type="button" class="btn-sm" onclick="openAssignDialog({{ $row->id }})">
                                         @include('partials.icon', ['name' => 'flag']) Tetapkan
                                     </button>

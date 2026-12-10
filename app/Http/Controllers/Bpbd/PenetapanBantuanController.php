@@ -49,6 +49,16 @@ class PenetapanBantuanController extends Controller
         ]);
 
         $laporan = LaporanPaceklik::findOrFail($validated['laporan_id']);
+        
+        // PBI-31: laporan yang sudah Diverifikasi atau Selesai tidak boleh ditetapkan lagi.
+        if ((int) $laporan->status !== LaporanPaceklik::STATUS_MENUNGGU) {
+            return response()->json([
+                'success'      => false,
+                'message'      => 'Permintaan ditolak! Laporan ini sudah berstatus '
+                    . LaporanPaceklik::STATUS_LABELS[(int) $laporan->status] . ' dan tidak bisa ditetapkan lagi.',
+                'kode_laporan' => $laporan->kode,
+            ], 422);
+        }
 
         $sudahDitetapkan = PenetapanBantuan::where('laporan_id', $laporan->id)
             ->where('status_bantuan', 'Aktif')

@@ -68,17 +68,17 @@ class VerifikasiBantuanController extends Controller
                 }
                 $penetapan->save();
 
-                // Perbarui status laporan menjadi Diverifikasi (2) dan catat otomatis di log_status_laporan (PBI-34).
-                if ($laporan && (int) $laporan->status < 2) {
+                // PBI-31: status laporan otomatis menjadi Diverifikasi (2) setelah bantuan diverifikasi.
+                // Perubahan lewat ubahStatus() agar aturan urutan PBI-33 tetap berlaku, dan tercatat di log (PBI-34).
+                if ($laporan && (int) $laporan->status === LaporanPaceklik::STATUS_MENUNGGU) {
                     $keteranganLog = 'Bantuan diverifikasi BPBD (' . $penetapan->nomor_surat_tugas . ')';
                     if ($catatanBaru !== '') {
                         $keteranganLog .= ' — ' . $catatanBaru;
                     }
 
-                    $laporan->status = 2;
-                    $laporan->diverifikasi_at = $laporan->diverifikasi_at ?? $waktuVerifikasi;
+                    $laporan->diverifikasi_at = $waktuVerifikasi;
                     $laporan->keteranganStatus = $keteranganLog;
-                    $laporan->save();
+                    $laporan->ubahStatus(LaporanPaceklik::STATUS_DIVERIFIKASI);
                 }
             });
         } catch (Exception $e) {
