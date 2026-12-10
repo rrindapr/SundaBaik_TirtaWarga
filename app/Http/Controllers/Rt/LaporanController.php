@@ -23,15 +23,55 @@ class LaporanController extends Controller
     /**
      * PBI-04: daftar riwayat laporan milik Ketua RT yang sedang login.
      * Hanya laporan miliknya sendiri yang ditampilkan, terbaru di atas.
+     * PBI-06: daftar bisa difilter berdasarkan status dan rentang tanggal lapor.
      */
     public function index(Request $request)
     {
+        // PBI-06: status yang tidak dikenal dianggap "Semua status".
+        $status = $request->query('status');
+        $statusDipilih = is_string($status) && isset(LaporanPaceklik::STATUS_LABELS[$status])
+            ? (int) $status
+            : null;
+
+        $tanggalDari   = $this->bacaTanggal($request, 'tanggal_dari');
+        $tanggalSampai = $this->bacaTanggal($request, 'tanggal_sampai');
+
+        // PBI-06: kalau rentang terbalik, filter tanggal diabaikan dan pengguna diberi tahu.
+        $rentangTerbalik = $tanggalDari && $tanggalSampai && $tanggalDari > $tanggalSampai;
+
         $reports = $request->user()
             ->laporan()
+            ->when($statusDipilih, fn ($query) => $query->where('status', $statusDipilih))
+            ->when($tanggalDari && ! $rentangTerbalik, fn ($query) => $query->whereDate('tanggal_lapor', '>=', $tanggalDari))
+            ->when($tanggalSampai && ! $rentangTerbalik, fn ($query) => $query->whereDate('tanggal_lapor', '<=', $tanggalSampai))
             ->latest()
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
 
-        return view('rt.laporan.index', compact('reports'));
+        return view('rt.laporan.index', [
+            'reports'         => $reports,
+            'punyaLaporan'    => $request->user()->laporan()->exists(),
+            'daftarStatus'    => LaporanPaceklik::STATUS_LABELS,
+            'statusDipilih'   => $statusDipilih,
+            'tanggalDari'     => $tanggalDari,
+            'tanggalSampai'   => $tanggalSampai,
+            'rentangTerbalik' => $rentangTerbalik,
+            'adaFilter'       => $statusDipilih || $tanggalDari || $tanggalSampai,
+        ]);
+    }
+
+    // PBI-06: ambil tanggal dari query string, hanya format YYYY-MM-DD yang valid.
+    private function bacaTanggal(Request $request, string $nama): ?string
+    {
+        $nilai = $request->query($nama);
+
+        if (! is_string($nilai) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $nilai)) {
+            return null;
+        }
+
+        [$tahun, $bulan, $hari] = array_map('intval', explode('-', $nilai));
+
+        return checkdate($bulan, $hari, $tahun) ? $nilai : null;
     }
 
     //Ketua RT hanya boleh membuka laporan miliknya sendiri
