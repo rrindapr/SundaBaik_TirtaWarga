@@ -129,6 +129,21 @@ class PenyelesaianBantuanTest extends TestCase
         $this->assertSame(1, $laporan->fresh()->status);
         $this->assertSame('Dalam Pengiriman', $penetapan->fresh()->status_bantuan);
     }
+        public function test_penyelesaian_ditolak_dengan_pesan_jelas_jika_laporan_belum_diverifikasi(): void
+    {
+        $rt = User::factory()->create(['role' => 'rt']);
+        $bpbd = User::factory()->create(['role' => 'bpbd']);
+        $laporan = $this->buatLaporan($rt, 1, 'LP-PBI32-0009');
+        $penetapan = $this->tetapkan($laporan, 'Dalam Pengiriman', 'ST/BPBD/PBI32/0009');
+
+        $response = $this->actingAs($bpbd)
+            ->postJson(route('bpbd.penetapan.selesai', $penetapan), ['konfirmasi' => true])
+            ->assertStatus(422)
+            ->assertJson(['success' => false]);
+
+        $this->assertStringContainsString('pengecekan lapangan', $response->json('message'));
+        $this->assertSame(LaporanPaceklik::STATUS_MENUNGGU, $laporan->fresh()->status);
+    }
 
     public function test_ketua_rt_tidak_bisa_menandai_selesai(): void
     {

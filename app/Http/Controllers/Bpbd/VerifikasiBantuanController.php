@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\DB;
 
 // PBI-25: verifikasi bantuan pada wilayah terpilih melalui dialog konfirmasi oleh petugas BPBD.
 // PBI-27: mencatat waktu verifikasi (diverifikasi_at) dan nama petugas verifikasi (petugas_verifikasi).
+// PBI-31 (revisi): verifikasi bantuan TIDAK mengubah status laporan. Laporan ditandai Diverifikasi
+// setelah pengecekan lapangan, lewat DiverifikasiLaporanController.
 class VerifikasiBantuanController extends Controller
 {
     public function store(Request $request, PenetapanBantuan $penetapan): JsonResponse|RedirectResponse
@@ -54,12 +56,13 @@ class VerifikasiBantuanController extends Controller
         $catatanBaru = isset($validated['catatan_verifikasi'])
             ? trim((string) $validated['catatan_verifikasi'])
             : '';
+
         // PBI-27: waktu dan nama petugas verifikasi selalu diambil dari server dan akun BPBD yang login.
         $waktuVerifikasi = now();
         $petugasVerifikasi = $request->user()->name;
 
         try {
-            DB::transaction(function () use ($penetapan, $laporan, $catatanBaru, $waktuVerifikasi, $petugasVerifikasi) {
+            DB::transaction(function () use ($penetapan, $catatanBaru, $waktuVerifikasi, $petugasVerifikasi) {
                 $penetapan->status_bantuan = 'Dalam Pengiriman';
                 $penetapan->diverifikasi_at = $waktuVerifikasi;
                 $penetapan->petugas_verifikasi = $petugasVerifikasi;
@@ -67,19 +70,6 @@ class VerifikasiBantuanController extends Controller
                     $penetapan->catatan_verifikasi = $catatanBaru;
                 }
                 $penetapan->save();
-
-                // PBI-31: status laporan otomatis menjadi Diverifikasi (2) setelah bantuan diverifikasi.
-                // Perubahan lewat ubahStatus() agar aturan urutan PBI-33 tetap berlaku, dan tercatat di log (PBI-34).
-                if ($laporan && (int) $laporan->status === LaporanPaceklik::STATUS_MENUNGGU) {
-                    $keteranganLog = 'Bantuan diverifikasi BPBD (' . $penetapan->nomor_surat_tugas . ')';
-                    if ($catatanBaru !== '') {
-                        $keteranganLog .= ' — ' . $catatanBaru;
-                    }
-
-                    $laporan->diverifikasi_at = $waktuVerifikasi;
-                    $laporan->keteranganStatus = $keteranganLog;
-                    $laporan->ubahStatus(LaporanPaceklik::STATUS_DIVERIFIKASI);
-                }
             });
         } catch (Exception $e) {
             report($e);
@@ -110,7 +100,7 @@ class VerifikasiBantuanController extends Controller
             'waktu_verifikasi'     => $penetapan->diverifikasi_at?->format('d/m/Y H.i') ?? $waktuVerifikasi->format('d/m/Y H.i'),
             'diverifikasi_at'      => $penetapan->diverifikasi_at?->toIso8601String() ?? $waktuVerifikasi->toIso8601String(),
             'status_bantuan'       => $penetapan->status_bantuan,
-            'status_laporan'       => $laporan ? (LaporanPaceklik::STATUS_LABELS[$laporan->status] ?? 'Diverifikasi') : 'Diverifikasi',
+            'status_laporan'       => $laporan ? (LaporanPaceklik::STATUS_LABELS[$laporan->status] ?? 'Menunggu') : 'Menunggu',
             'catatan_verifikasi'   => $penetapan->catatan_verifikasi ?: 'Tidak ada catatan.',
         ];
 
