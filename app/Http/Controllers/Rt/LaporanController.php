@@ -78,6 +78,9 @@ class LaporanController extends Controller
     public function show(Request $request, LaporanPaceklik $laporan)
     {
         abort_unless((int) $laporan->user_id === (int) $request->user()->id, 404);
+        
+         // PBI-42: hasil pengecekan lapangan; PBI-35: riwayat status
+        $laporan->load(['inspeksi', 'logStatus']);
 
         return view('rt.laporan.show', ['report' => $laporan]);
     }

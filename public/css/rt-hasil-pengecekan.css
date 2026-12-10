@@ -1,0 +1,11 @@
+/* PBI-42: hasil pengecekan lapangan (Ketua RT). File terpisah agar tidak mengubah tirtawarga.css */
+.cek { font-weight: 700; }
+.cek.ya { color: var(--good); }
+.cek.tidak { color: var(--bad); }
+
+.pengecekan-dasar { margin-bottom: 0; }
+.pengecekan-catatan { line-height: 1.5; overflow-wrap: anywhere; }
+.pengecekan-peringatan {
+    margin: 14px 0 0; padding: 12px 16px; border-radius: 12px;
+    background: #fdecec; color: #a3262a; font-size: 14px;
+}
