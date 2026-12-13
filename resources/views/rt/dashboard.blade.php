@@ -22,7 +22,7 @@
     <nav class="tabs">
         <a href="#" class="active">Ringkasan</a>
         <a href="#">Riwayat Laporan</a>
-        <a href="#">Notifikasi</a>
+       <a href="{{ route('rt.notifikasi.index') }}">Notifikasi</a>
     </nav>
 
     <div class="kpi-row">
@@ -101,7 +101,7 @@
         <div class="card" style="align-self:start;margin-top:52px">
             <div class="card-head">
                 <h3>Notifikasi</h3>
-                <a href="#">Lihat semua</a>
+                <a href="{{ route('rt.notifikasi.index') }}">Lihat semua</a>
             </div>
             <div class="notif-list">
                 @foreach ($notifications as $notification)
