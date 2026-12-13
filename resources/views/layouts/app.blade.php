@@ -27,7 +27,7 @@
             ['label' => 'Ringkasan',       'route' => 'rt.dashboard',     'icon' => 'grid'],
             ['label' => 'Kirim Laporan',   'route' => 'rt.laporan.create','icon' => 'send'],
             ['label' => 'Riwayat Laporan', 'route' => 'rt.laporan.index', 'icon' => 'list', 'active' => ['rt.laporan.index', 'rt.laporan.show']],
-            ['label' => 'Notifikasi',      'route' => null,               'icon' => 'bell', 'badge' => $unreadNotificationCount ?? 0],
+           ['label' => 'Notifikasi',      'route' => 'rt.notifikasi.index', 'icon' => 'bell', 'badge' => $unreadNotificationCount ?? 0],
         ];
 
     $words = preg_split('/\s+/', trim($user->name));
@@ -38,7 +38,7 @@
     <aside class="sidebar">
         <div class="brand">
             <a href="{{ url('/') }}" class="brand-logo">@include('partials.logo') TirtaWarga</a>
-            <a href="#" class="brand-bell" aria-label="Notifikasi">
+            <a href="{{ $isBpbd ? '#' : route('rt.notifikasi.index') }}" class="brand-bell" aria-label="Notifikasi">
                 @include('partials.icon', ['name' => 'bell'])
                 <span class="dot"></span>
             </a>

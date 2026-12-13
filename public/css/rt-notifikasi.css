@@ -1,0 +1,38 @@
+/* PBI-40: halaman daftar notifikasi (Ketua RT). File terpisah agar tidak mengubah tirtawarga.css */
+.notif-summary {
+    padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    background: var(--chip); color: var(--muted);
+}
+.notif-summary.has-unread { background: #ffecea; color: var(--coral); }
+
+.notif-page-list { list-style: none; margin: 24px 0 0; padding: 0; overflow: hidden; }
+
+.notif-item {
+    display: flex; gap: 14px; padding: 18px 22px;
+    border-bottom: 1px solid var(--line-2); background: var(--surface);
+}
+.notif-item:last-child { border-bottom: 0; }
+.notif-item.unread { background: #f5f8ff; }
+
+.notif-dot {
+    flex-shrink: 0; width: 9px; height: 9px; margin-top: 7px;
+    border-radius: 50%; background: var(--line);
+}
+.notif-item.unread .notif-dot { background: var(--coral); }
+
+.notif-body { flex: 1; min-width: 0; }
+.notif-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.notif-title { font-size: 15px; overflow-wrap: anywhere; }
+.notif-item:not(.unread) .notif-title { font-weight: 600; color: var(--ink-2); }
+
+.notif-new {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: var(--coral); color: #fff;
+}
+
+.notif-message { margin: 6px 0 0; color: var(--ink-2); font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.notif-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; color: var(--muted); font-size: 12px; }
+
+@media (max-width: 900px) {
+    .notif-item { padding: 16px; }
+}
