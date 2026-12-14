@@ -44,3 +44,7 @@
     .notif-item { flex-wrap: wrap; }
     .notif-actions { width: 100%; padding-left: 23px; }
 }
+.notif-title-link { color: inherit; text-decoration: none; }
+.notif-title-link:hover { color: var(--brand); text-decoration: underline; }
+.notif-detail-link { color: var(--brand); font-weight: 700; }
+.notif-detail-link:hover { text-decoration: underline; }
