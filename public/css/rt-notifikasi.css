@@ -36,3 +36,11 @@
 @media (max-width: 900px) {
     .notif-item { padding: 16px; }
 }
+/* PBI-41: tombol tandai sudah/belum dibaca */
+.notif-actions { flex-shrink: 0; margin: 0; align-self: center; }
+.notif-actions .btn-sm { white-space: nowrap; }
+
+@media (max-width: 900px) {
+    .notif-item { flex-wrap: wrap; }
+    .notif-actions { width: 100%; padding-left: 23px; }
+}

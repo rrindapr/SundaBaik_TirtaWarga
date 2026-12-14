@@ -67,6 +67,10 @@ Route::middleware(['auth', EnsureRole::class . ':rt'])
     ->group(function () {
         Route::get('/', [RtDashboardController::class, 'index'])->name('dashboard');
         Route::get('/notifikasi', \App\Http\Controllers\Rt\DaftarNotifikasiController::class . '@index')->name('notifikasi.index');
+        Route::patch('/notifikasi/{id}/baca', [\App\Http\Controllers\Rt\StatusBacaNotifikasiController::class, 'tandaiDibaca'])
+            ->whereNumber('id')->name('notifikasi.baca');
+        Route::patch('/notifikasi/{id}/belum-baca', [\App\Http\Controllers\Rt\StatusBacaNotifikasiController::class, 'tandaiBelumDibaca'])
+            ->whereNumber('id')->name('notifikasi.belum-baca');
         Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
         Route::get('/laporan/buat', [LaporanController::class, 'create'])->name('laporan.create');
         Route::post('/laporan', [LaporanController::class, 'store'])->name('laporan.store');
