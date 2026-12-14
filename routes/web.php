@@ -6,6 +6,7 @@ use App\Http\Controllers\Bpbd\DaftarPenetapanController;
 use App\Http\Controllers\Bpbd\DashboardController as BpbdDashboardController;
 use App\Http\Controllers\Bpbd\DetailPenetapanController;
 use App\Http\Controllers\Bpbd\DiverifikasiLaporanController;
+use App\Http\Controllers\Bpbd\KelolaPenetapanController;
 use App\Http\Controllers\Bpbd\PenetapanBantuanController;
 use App\Http\Controllers\Bpbd\PenyelesaianBantuanController;
 use App\Http\Controllers\Bpbd\PetaKrisisController;
@@ -45,7 +46,12 @@ Route::middleware(['auth', EnsureRole::class . ':bpbd'])
         Route::get('/penetapan', [DaftarPenetapanController::class, 'index'])->name('penetapan.index');
         Route::get('/penetapan/{penetapan}', [DetailPenetapanController::class, 'show'])->whereNumber('penetapan')->name('penetapan.show');
         Route::post('/penetapan/{penetapan}/verifikasi', [VerifikasiBantuanController::class, 'store'])->whereNumber('penetapan')->name('penetapan.verifikasi');
-                // PBI-32: tandai bantuan selesai disalurkan (laporan menjadi Selesai)
+
+        // PBI-24: ubah atau batalkan penetapan bantuan
+        Route::put('/penetapan/{penetapan}', [KelolaPenetapanController::class, 'update'])->whereNumber('penetapan')->name('penetapan.update');
+        Route::post('/penetapan/{penetapan}/batal', [KelolaPenetapanController::class, 'cancel'])->whereNumber('penetapan')->name('penetapan.batal');
+
+        // PBI-32: tandai bantuan selesai disalurkan (laporan menjadi Selesai)
         Route::post('/penetapan/{penetapan}/selesai', [PenyelesaianBantuanController::class, 'store'])->whereNumber('penetapan')->name('penetapan.selesai');
         
         // PBI-31: pengecekan lapangan lalu penandaan laporan Diverifikasi
