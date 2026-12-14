@@ -3,7 +3,7 @@
 @section('title', 'Notifikasi')
 
 @section('content')
-    {{-- PBI-40, PBI-41 --}}
+    {{-- PBI-40, PBI-41, PBI-43 --}}
     <link rel="stylesheet" href="{{ asset('css/rt-notifikasi.css') }}">
 
     @php
@@ -30,6 +30,13 @@
         </div>
     @endif
 
+    {{-- PBI-43: laporan dari notifikasi tidak ditemukan --}}
+    @if (session('notifikasi_gagal'))
+        <div class="alert err" style="margin-top: 18px" role="alert">
+            <span>{{ session('notifikasi_gagal') }}</span>
+        </div>
+    @endif
+
     @if ($notifications->total() === 0)
         <div class="empty">
             <div class="ico">@include('partials.icon', ['name' => 'bell'])</div>
@@ -39,11 +46,15 @@
     @else
         <ul class="card notif-page-list">
             @foreach ($notifications as $notification)
+                @php $bukaUrl = route('rt.notifikasi.buka', $notification->id); @endphp
                 <li class="notif-item {{ $notification->read_at ? '' : 'unread' }}">
                     <span class="notif-dot" aria-hidden="true"></span>
                     <div class="notif-body">
                         <div class="notif-top">
-                            <strong class="notif-title">{{ $notification->title }}</strong>
+                            <strong class="notif-title">
+                                {{-- PBI-43: judul membuka detail laporan --}}
+                                <a href="{{ $bukaUrl }}" class="notif-title-link">{{ $notification->title }}</a>
+                            </strong>
                             <span class="pill {{ $statusClasses[$notification->status] ?? '' }}">
                                 {{ $statusLabels[$notification->status] ?? 'Tidak diketahui' }}
                             </span>
@@ -60,6 +71,9 @@
                             <time class="mono" datetime="{{ $notification->created_at->toIso8601String() }}">
                                 {{ $notification->created_at->format('d/m/Y H.i') }}
                             </time>
+                            {{-- PBI-43: tautan eksplisit ke detail laporan --}}
+                            <span aria-hidden="true">·</span>
+                            <a href="{{ $bukaUrl }}" class="notif-detail-link">Lihat detail laporan ›</a>
                         </div>
                     </div>
 

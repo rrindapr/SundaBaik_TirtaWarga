@@ -71,6 +71,8 @@ Route::middleware(['auth', EnsureRole::class . ':rt'])
             ->whereNumber('id')->name('notifikasi.baca');
         Route::patch('/notifikasi/{id}/belum-baca', [\App\Http\Controllers\Rt\StatusBacaNotifikasiController::class, 'tandaiBelumDibaca'])
             ->whereNumber('id')->name('notifikasi.belum-baca');
+            Route::get('/notifikasi/{id}/buka', [\App\Http\Controllers\Rt\BukaLaporanNotifikasiController::class, 'buka'])
+            ->whereNumber('id')->name('notifikasi.buka');
         Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
         Route::get('/laporan/buat', [LaporanController::class, 'create'])->name('laporan.create');
         Route::post('/laporan', [LaporanController::class, 'store'])->name('laporan.store');
