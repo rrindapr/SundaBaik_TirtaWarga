@@ -1,0 +1,118 @@
+/* PBI-24: Ubah atau batalkan penetapan bantuan (BPBD) */
+.kelola-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 14px;
+    padding: 14px 20px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+}
+
+.kelola-bar-text strong {
+    display: block;
+    font-size: 14px;
+    color: var(--ink);
+}
+
+.kelola-bar-text p {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.kelola-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn-danger-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid #f3b8ba;
+    background: var(--surface);
+    color: #a3262a;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-danger-outline:hover {
+    background: #fdecec;
+    border-color: var(--bad);
+}
+
+.btn-danger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 8px;
+    border: 0;
+    background: var(--bad);
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-danger:hover {
+    background: #c53439;
+}
+
+.btn-danger:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.kelola-peringatan-batal {
+    margin: 20px 24px 0;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: #fdecec;
+    border-left: 4px solid var(--bad);
+    color: #7c1c20;
+    font-size: 13px;
+}
+
+.kelola-peringatan-batal strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 4px;
+}
+
+.kelola-batal-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 10px;
+    background: #fdecec;
+    color: var(--ink);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.kelola-batal-check input {
+    margin-top: 3px;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--bad);
+    flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+    .kelola-bar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

@@ -47,6 +47,8 @@
     @include('bpbd.penetapan.partials.verifikasi-bantuan')
         @include('bpbd.penetapan.partials.tandai-diverifikasi')
         @include('bpbd.penetapan.partials.penyelesaian-bantuan')
+    {{-- PBI-24: ubah atau batalkan penetapan bantuan --}}
+    @include('bpbd.penetapan.partials.kelola-penetapan')
 
     {{-- Ringkasan cepat --}}
     <div class="kpi-row">
