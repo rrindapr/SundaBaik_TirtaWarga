@@ -3,7 +3,7 @@
 @section('title', 'Notifikasi')
 
 @section('content')
-    {{-- PBI-40 --}}
+    {{-- PBI-40, PBI-41 --}}
     <link rel="stylesheet" href="{{ asset('css/rt-notifikasi.css') }}">
 
     @php
@@ -22,6 +22,13 @@
             </span>
         @endif
     </div>
+
+    {{-- PBI-41: konfirmasi setelah menandai notifikasi --}}
+    @if (session('notifikasi_sukses'))
+        <div class="alert ok" style="margin-top: 18px" role="status">
+            <span>{{ session('notifikasi_sukses') }}</span>
+        </div>
+    @endif
 
     @if ($notifications->total() === 0)
         <div class="empty">
@@ -55,6 +62,20 @@
                             </time>
                         </div>
                     </div>
+
+                    {{-- PBI-41: tombol tandai sudah/belum dibaca --}}
+                    <form method="POST"
+                          action="{{ $notification->read_at
+                                ? route('rt.notifikasi.belum-baca', $notification->id)
+                                : route('rt.notifikasi.baca', $notification->id) }}"
+                          class="notif-actions">
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="page" value="{{ $notifications->currentPage() }}">
+                        <button type="submit" class="btn-sm">
+                            {{ $notification->read_at ? 'Tandai belum dibaca' : 'Tandai sudah dibaca' }}
+                        </button>
+                    </form>
                 </li>
             @endforeach
         </ul>
