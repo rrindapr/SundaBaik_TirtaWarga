@@ -1,0 +1,6 @@
+/* PBI-14: pengurutan Laporan Masuk berdasarkan jumlah KK terdampak (BPBD). File terpisah agar tidak mengubah tirtawarga.css */
+.urutan-laporan { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.urutan-laporan label { font-size: 14px; font-weight: 600; }
+.urutan-laporan select { height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font: inherit; font-size: 14px; color: var(--ink); outline: none; }
+.urutan-laporan select:focus { border-color: var(--brand); box-shadow: 0 0 0 4px rgba(47, 111, 214, 0.12); }
+.urutan-panah { margin-left: 4px; color: var(--brand); font-weight: 700; }

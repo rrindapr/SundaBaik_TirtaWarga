@@ -14,10 +14,25 @@ use Illuminate\View\View;
 
 class PenetapanBantuanController extends Controller
 {
+    // PBI-14: pilihan urutan Laporan Masuk. Tanpa pilihan, dipakai urutan bawaan (keparahan lalu terbaru).
+    public const URUTAN_LAPORAN = [
+        'kk_terbanyak' => 'Jumlah KK terdampak: terbanyak',
+        'kk_tersedikit' => 'Jumlah KK terdampak: tersedikit',
+    ];
+
     //tabel laporan masuk untuk BPBD
     public function index(Request $request): View
     {
+        // PBI-14: nilai urutan yang tidak dikenal dianggap urutan bawaan.
+        $urutan = $request->query('urutan');
+        $urutan = is_string($urutan) && isset(self::URUTAN_LAPORAN[$urutan]) ? $urutan : null;
+
         $daftarLaporan = LaporanPaceklik::with(['user', 'penetapanAktif'])
+            // PBI-14: urut jumlah KK terdampak dulu; urutan keparahan dan terbaru jadi pembeda bila jumlahnya sama.
+            ->when($urutan, fn ($query) => $query->orderBy(
+                'jumlah_kk_terdampak',
+                $urutan === 'kk_terbanyak' ? 'desc' : 'asc'
+            ))
             ->orderByRaw("
                 CASE tingkat_keparahan
                     WHEN 'Kritis' THEN 1
@@ -27,11 +42,13 @@ class PenetapanBantuanController extends Controller
                 END ASC
             ")
             ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc')
             ->get();
 
         $petugasAktif = $request->user()->name;
+        $daftarUrutan = self::URUTAN_LAPORAN;
 
-        return view('bpbd.laporan.index', compact('daftarLaporan', 'petugasAktif'));
+        return view('bpbd.laporan.index', compact('daftarLaporan', 'petugasAktif', 'urutan', 'daftarUrutan'));
     }
 
     //menetapkan wilayah sebagai penerima bantuan (Ditolak jika laporan sudah punya penetapan yang masih aktif)
