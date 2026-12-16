@@ -3,6 +3,9 @@
 @section('title', 'Laporan Masuk')
 
 @section('content')
+    {{-- PBI-14 --}}
+    <link rel="stylesheet" href="{{ asset('css/bpbd-urutan-laporan.css') }}">
+
     @php
         // Kolom status di database berupa angka (lihat migration laporan_paceklik).
         // "Ditetapkan" bukan status laporan: ditandai oleh adanya penetapan bantuan aktif (PBI-20).
@@ -31,14 +34,28 @@
             <p>Laporan paceklik air yang dikirim Ketua RT akan muncul di sini.</p>
         </div>
     @else
-        <div class="card table-wrap" style="margin-top: 30px">
+        {{-- PBI-14: urutkan laporan berdasarkan jumlah KK terdampak --}}
+        <form method="GET" action="{{ route('bpbd.laporan.index') }}" class="urutan-laporan">
+            <label for="urutan">Urutkan</label>
+            <select id="urutan" name="urutan" onchange="this.form.submit()">
+                <option value="">Bawaan (keparahan, terbaru)</option>
+                @foreach ($daftarUrutan as $nilai => $label)
+                    <option value="{{ $nilai }}" @selected($urutan === $nilai)>{{ $label }}</option>
+                @endforeach
+            </select>
+            <noscript><button type="submit" class="btn-sm">Terapkan</button></noscript>
+            @if ($urutan)
+                <a href="{{ route('bpbd.laporan.index') }}" class="link">Reset</a>
+            @endif
+        </form>
+        <div class="card table-wrap" style="margin-top: 16px">
             <table class="data">
                 <thead>
                     <tr>
                         <th>ID Laporan</th>
                         <th>Pelapor</th>
                         <th>Alamat</th>
-                        <th>Terdampak</th>
+                        <th>Terdampak @if ($urutan === 'kk_terbanyak')<span class="urutan-panah" title="Terbanyak ke tersedikit">↓</span>@elseif ($urutan === 'kk_tersedikit')<span class="urutan-panah" title="Tersedikit ke terbanyak">↑</span>@endif</th>
                         <th>Keparahan</th>
                         <th>Status</th>
                         <th></th>
