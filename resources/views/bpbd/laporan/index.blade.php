@@ -5,6 +5,8 @@
 @section('content')
     {{-- PBI-14 --}}
     <link rel="stylesheet" href="{{ asset('css/bpbd-urutan-laporan.css') }}">
+    {{-- PBI-15 --}}
+    <link rel="stylesheet" href="{{ asset('css/bpbd-filter-status-laporan.css') }}">
 
     @php
         // Kolom status di database berupa angka (lihat migration laporan_paceklik).
@@ -19,7 +21,7 @@
             <h1 class="page-title">Laporan Masuk</h1>
             <p class="page-sub">Laporan paceklik air dari seluruh Ketua RT. Pilih laporan untuk menetapkan wilayah penerima bantuan.</p>
         </div>
-        <span class="count-badge">{{ count($daftarLaporan) }} laporan</span>
+        <span class="count-badge">{{ count($daftarLaporan) }} laporan @if ($statusDipilih)· {{ $daftarStatus[$statusDipilih] }}@endif</span>
     </div>
 
     <div id="liveAlert" class="alert" style="display: none; margin-top: 24px" role="status">
@@ -27,7 +29,8 @@
         <button type="button" class="alert-close" onclick="hideAlert()" aria-label="Tutup">×</button>
     </div>
 
-    @if (count($daftarLaporan) === 0)
+    {{-- PBI-15: kosong total (belum ada laporan sama sekali) dibedakan dari kosong karena filter --}}
+    @if (! $adaLaporan)
         <div class="empty">
             <div class="ico">@include('partials.icon', ['name' => 'inbox'])</div>
             <h2>Belum ada laporan masuk</h2>
@@ -36,6 +39,8 @@
     @else
         {{-- PBI-14: urutkan laporan berdasarkan jumlah KK terdampak --}}
         <form method="GET" action="{{ route('bpbd.laporan.index') }}" class="urutan-laporan">
+            {{-- PBI-15: filter berdasarkan status laporan --}}
+            @include('bpbd.laporan.partials.filter-status')
             <label for="urutan">Urutkan</label>
             <select id="urutan" name="urutan" onchange="this.form.submit()">
                 <option value="">Bawaan (keparahan, terbaru)</option>
@@ -44,10 +49,19 @@
                 @endforeach
             </select>
             <noscript><button type="submit" class="btn-sm">Terapkan</button></noscript>
-            @if ($urutan)
+            @if ($urutan || $statusDipilih)
                 <a href="{{ route('bpbd.laporan.index') }}" class="link">Reset</a>
             @endif
         </form>
+
+        {{-- PBI-15: tidak ada laporan yang cocok dengan filter --}}
+        @if (count($daftarLaporan) === 0)
+            <div class="empty">
+                <div class="ico">@include('partials.icon', ['name' => 'inbox'])</div>
+                <h2>Tidak ada laporan yang cocok</h2>
+                <p>Tidak ada laporan berstatus {{ $statusDipilih ? $daftarStatus[$statusDipilih] : 'tersebut' }}. Pilih status lain, atau tekan Reset untuk melihat semua laporan.</p>
+            </div>
+        @else
         <div class="card table-wrap" style="margin-top: 16px">
             <table class="data">
                 <thead>
@@ -96,7 +110,7 @@
                             </td>
                             @include('bpbd.laporan._status', ['row' => $row, 'isAssigned' => $isAssigned])
                             <td class="cell-action">
-                                                                @if ((int) $row->status !== 1)
+                                @if ((int) $row->status !== 1)
                                     <span class="btn-sm done">Sudah diproses</span>
                                 @elseif (!$isAssigned)
                                     <button type="button" class="btn-sm" onclick="openAssignDialog({{ $row->id }})">
@@ -109,6 +123,7 @@
                 </tbody>
             </table>
         </div>
+        @endif
     @endif
 
     {{-- PBI-20: dialog konfirmasi penetapan wilayah penerima bantuan --}}

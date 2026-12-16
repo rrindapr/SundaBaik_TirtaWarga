@@ -1,0 +1,9 @@
+/* PBI-15: filter status Laporan Masuk (BPBD). File terpisah agar tidak mengubah tirtawarga.css dan bpbd-urutan-laporan.css */
+.filter-status-field { display: flex; align-items: center; gap: 10px; margin-right: 14px; }
+.filter-status-field label { font-size: 14px; font-weight: 600; }
+.filter-status-field select { height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font: inherit; font-size: 14px; color: var(--ink); outline: none; }
+.filter-status-field select:focus { border-color: var(--brand); box-shadow: 0 0 0 4px rgba(47, 111, 214, 0.12); }
+
+@media (max-width: 900px) {
+    .filter-status-field { width: 100%; margin-right: 0; }
+}
