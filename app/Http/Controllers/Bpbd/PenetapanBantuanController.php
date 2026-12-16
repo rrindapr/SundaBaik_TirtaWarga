@@ -27,7 +27,15 @@ class PenetapanBantuanController extends Controller
         $urutan = $request->query('urutan');
         $urutan = is_string($urutan) && isset(self::URUTAN_LAPORAN[$urutan]) ? $urutan : null;
 
+        // PBI-15: status yang tidak dikenal dianggap "Semua status".
+        $status = $request->query('status');
+        $statusDipilih = is_string($status) && isset(LaporanPaceklik::STATUS_LABELS[$status])
+            ? (int) $status
+            : null;
+
         $daftarLaporan = LaporanPaceklik::with(['user', 'penetapanAktif'])
+            // PBI-15: saring berdasarkan status laporan (Menunggu / Diverifikasi / Selesai).
+            ->when($statusDipilih, fn ($query) => $query->where('status', $statusDipilih))
             // PBI-14: urut jumlah KK terdampak dulu; urutan keparahan dan terbaru jadi pembeda bila jumlahnya sama.
             ->when($urutan, fn ($query) => $query->orderBy(
                 'jumlah_kk_terdampak',
@@ -48,7 +56,14 @@ class PenetapanBantuanController extends Controller
         $petugasAktif = $request->user()->name;
         $daftarUrutan = self::URUTAN_LAPORAN;
 
-        return view('bpbd.laporan.index', compact('daftarLaporan', 'petugasAktif', 'urutan', 'daftarUrutan'));
+        // PBI-15: data untuk filter status dan pembeda "belum ada laporan sama sekali" vs "tidak ada yang cocok".
+        $daftarStatus = LaporanPaceklik::STATUS_LABELS;
+        $adaLaporan   = LaporanPaceklik::exists();
+
+        return view('bpbd.laporan.index', compact(
+            'daftarLaporan', 'petugasAktif', 'urutan', 'daftarUrutan',
+            'daftarStatus', 'statusDipilih', 'adaLaporan'
+        ));
     }
 
     //menetapkan wilayah sebagai penerima bantuan (Ditolak jika laporan sudah punya penetapan yang masih aktif)
