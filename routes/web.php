@@ -63,6 +63,9 @@ Route::middleware(['auth', EnsureRole::class . ':bpbd'])
         Route::get('/pengiriman-terverifikasi', [\App\Http\Controllers\Bpbd\PengirimanTerverifikasiController::class, 'index'])->name('pengiriman.index');
         Route::get('/pengiriman-terverifikasi/{penetapan}', [\App\Http\Controllers\Bpbd\PengirimanTerverifikasiController::class, 'show'])->whereNumber('penetapan')->name('pengiriman.show');
 
+        // PBI-29: unduh hasil verifikasi pengiriman dalam PDF
+        Route::get('/pengiriman-terverifikasi/{penetapan}/pdf', [\App\Http\Controllers\Bpbd\UnduhHasilVerifikasiController::class, 'unduh'])->whereNumber('penetapan')->name('pengiriman.pdf');
+
         // PBI-32: tandai bantuan selesai disalurkan (laporan menjadi Selesai)
         Route::post('/penetapan/{penetapan}/selesai', [PenyelesaianBantuanController::class, 'store'])->whereNumber('penetapan')->name('penetapan.selesai');
         
