@@ -21,7 +21,11 @@
             <h1 class="page-title">Pengiriman Terverifikasi</h1>
             <p class="page-sub">Daftar pengiriman bantuan air bersih yang sudah diverifikasi petugas BPBD.</p>
         </div>
-        <span class="count-badge">{{ $totalSemua }} pengiriman terverifikasi</span>
+        <div class="pengiriman-aksi">
+            <span class="count-badge">{{ $totalSemua }} pengiriman terverifikasi</span>
+            {{-- PBI-30: rekap per petugas dan wilayah --}}
+            <a href="{{ route('bpbd.pengiriman.rekap') }}" class="btn-sm">Lihat rekap</a>
+        </div>
     </div>
 
     {{-- Filter status --}}
