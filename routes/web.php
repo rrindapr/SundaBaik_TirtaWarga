@@ -58,6 +58,11 @@ Route::middleware(['auth', EnsureRole::class . ':bpbd'])
         Route::put('/penetapan/{penetapan}', [KelolaPenetapanController::class, 'update'])->whereNumber('penetapan')->name('penetapan.update');
         Route::post('/penetapan/{penetapan}/batal', [KelolaPenetapanController::class, 'cancel'])->whereNumber('penetapan')->name('penetapan.batal');
 
+        
+        // PBI-28: daftar dan detail pengiriman bantuan yang sudah diverifikasi
+        Route::get('/pengiriman-terverifikasi', [\App\Http\Controllers\Bpbd\PengirimanTerverifikasiController::class, 'index'])->name('pengiriman.index');
+        Route::get('/pengiriman-terverifikasi/{penetapan}', [\App\Http\Controllers\Bpbd\PengirimanTerverifikasiController::class, 'show'])->whereNumber('penetapan')->name('pengiriman.show');
+
         // PBI-32: tandai bantuan selesai disalurkan (laporan menjadi Selesai)
         Route::post('/penetapan/{penetapan}/selesai', [PenyelesaianBantuanController::class, 'store'])->whereNumber('penetapan')->name('penetapan.selesai');
         

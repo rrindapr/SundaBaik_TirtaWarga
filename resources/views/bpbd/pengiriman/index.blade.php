@@ -1,163 +1,147 @@
-
 @extends('layouts.app')
 
 @section('title', 'Pengiriman Terverifikasi')
 
 @section('content')
+    {{-- PBI-28: style dipisah agar tidak mengubah tirtawarga.css --}}
+    <link rel="stylesheet" href="{{ asset('css/bpbd-penetapan.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/bpbd-pengiriman.css') }}">
 
-<div class="page-head">
-    <div>
-        <h1 class="page-title">Pengiriman Terverifikasi</h1>
-        <p class="page-sub">
-            Daftar pengiriman bantuan yang telah diverifikasi oleh petugas BPBD.
-        </p>
+    @php
+        $statusClasses = [
+            'Dalam Pengiriman' => 'diverifikasi',
+            'Selesai'          => 'selesai',
+        ];
+        $severityClasses = ['Kritis' => 'kritis', 'Sedang' => 'sedang', 'Rendah' => 'rendah'];
+        $angka = fn ($nilai) => number_format((int) $nilai, 0, ',', '.');
+    @endphp
+
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">Pengiriman Terverifikasi</h1>
+            <p class="page-sub">Daftar pengiriman bantuan air bersih yang sudah diverifikasi petugas BPBD.</p>
+        </div>
+        <span class="count-badge">{{ $totalSemua }} pengiriman terverifikasi</span>
     </div>
-</div>
 
-<div class="card" style="padding:20px; margin-bottom:20px;">
-
-    <form method="GET"
-          action="{{ route('bpbd.pengiriman.index') }}"
-          style="display:flex; gap:10px;">
-
-        <input
-            type="search"
-            name="cari"
-            value="{{ $cari }}"
-            placeholder="Cari nomor surat, kode laporan, wilayah, atau petugas..."
-            style="flex:1; padding:12px; border:1px solid #ddd; border-radius:8px;"
-        >
-
-        <button type="submit"
-                style="padding:10px 20px; border:0; border-radius:8px; background:#176b55; color:white; cursor:pointer;">
-            Cari
-        </button>
-
-        @if($cari !== '')
-            <a href="{{ route('bpbd.pengiriman.index') }}"
-               style="padding:10px; text-decoration:none;">
-                Reset
+    {{-- Filter status --}}
+    <nav class="tabs" aria-label="Filter status pengiriman">
+        <a href="{{ route('bpbd.pengiriman.index', array_filter(['cari' => $cari])) }}"
+           class="{{ $statusDipilih === null ? 'active' : '' }}">
+            Semua <span class="tab-count">{{ $totalSemua }}</span>
+        </a>
+        @foreach ($daftarStatus as $status)
+            <a href="{{ route('bpbd.pengiriman.index', array_filter(['status' => $status, 'cari' => $cari])) }}"
+               class="{{ $statusDipilih === $status ? 'active' : '' }}">
+                {{ $status }} <span class="tab-count">{{ $jumlahPerStatus[$status] ?? 0 }}</span>
             </a>
-        @endif
+        @endforeach
+    </nav>
 
+    {{-- Pencarian --}}
+    <form method="GET" action="{{ route('bpbd.pengiriman.index') }}" class="penetapan-search">
+        @if ($statusDipilih)
+            <input type="hidden" name="status" value="{{ $statusDipilih }}">
+        @endif
+        <input type="search" name="cari" value="{{ $cari }}" placeholder="Cari no. surat tugas, ID laporan, alamat, atau petugas…" aria-label="Cari pengiriman">
+        <button type="submit" class="btn-sm">Cari</button>
+        @if ($cari !== '')
+            <a href="{{ route('bpbd.pengiriman.index', array_filter(['status' => $statusDipilih])) }}" class="link">Hapus pencarian</a>
+        @endif
     </form>
 
-</div>
-
-<div class="card" style="padding:20px;">
-
-    <h2 style="margin-bottom:20px;">
-        Daftar Pengiriman
-    </h2>
-
-    @if($daftarPengiriman->isEmpty())
-
-        <div style="padding:40px; text-align:center;">
-            <h3>Belum Ada Pengiriman Terverifikasi</h3>
-            <p style="color:#777;">
-                Data pengiriman yang telah diverifikasi akan ditampilkan di sini.
-            </p>
+    @if ($daftarPengiriman->isEmpty())
+        <div class="empty">
+            <div class="ico">@include('partials.icon', ['name' => 'check'])</div>
+            @if ($totalSemua === 0)
+                <h2>Belum ada pengiriman terverifikasi</h2>
+                <p>Pengiriman akan muncul di sini setelah petugas memverifikasi bantuan dari halaman detail penetapan.</p>
+            @else
+                <h2>Tidak ada pengiriman yang cocok</h2>
+                <p>Coba ubah filter status atau kata kunci pencarian.</p>
+            @endif
         </div>
-
     @else
-
-        <div style="overflow-x:auto;">
-
-            <table class="data" style="width:100%;">
-
+        <div class="card table-wrap" style="margin-top: 24px">
+            <table class="data">
                 <thead>
                     <tr>
-                        <th>No.</th>
-                        <th>Nomor Surat Tugas</th>
-                        <th>Kode Laporan</th>
+                        <th>No. Surat Tugas</th>
                         <th>Wilayah</th>
-                        <th>Jumlah KK</th>
-                        <th>Alokasi Bantuan</th>
-                        <th>Petugas Verifikasi</th>
-                        <th>Tanggal Verifikasi</th>
+                        <th>Terdampak</th>
+                        <th>Alokasi &amp; Jadwal</th>
+                        <th>Diverifikasi</th>
                         <th>Status</th>
-                        <th>Aksi</th>
+                        <th></th>
                     </tr>
                 </thead>
-
                 <tbody>
-
-                    @foreach($daftarPengiriman as $index => $pengiriman)
-
-                        <tr>
+                    @foreach ($daftarPengiriman as $pengiriman)
+                        @php
+                            $laporan = $pengiriman->laporan;
+                            $jadwal = \Illuminate\Support\Carbon::parse($pengiriman->jadwal_distribusi);
+                        @endphp
+                        <tr id="pengiriman-{{ $pengiriman->id }}">
                             <td>
-                                {{ $daftarPengiriman->firstItem() + $index }}
+                                <div class="cell-stack">
+                                    <a href="{{ route('bpbd.pengiriman.show', $pengiriman) }}" class="link-strong mono">{{ $pengiriman->nomor_surat_tugas }}</a>
+                                    <small class="mono">Laporan {{ $laporan->kode ?? '—' }}</small>
+                                </div>
                             </td>
-
-                            <td>
-                                {{ $pengiriman->nomor_surat_tugas }}
+                            <td class="cell-wrap">
+                                {{ $laporan->alamat ?? '—' }}
+                                <small class="cell-note">
+                                    Pelapor: {{ $laporan?->user?->name ?? 'Tidak diketahui' }}
+                                    @if ($laporan?->tingkat_keparahan)
+                                        · <span class="sev {{ $severityClasses[$laporan->tingkat_keparahan] ?? 'sedang' }}">{{ $laporan->tingkat_keparahan }}</span>
+                                    @endif
+                                </small>
                             </td>
-
+                            <td class="mono">{{ $angka($laporan->jumlah_kk_terdampak ?? 0) }} KK</td>
                             <td>
-                                {{ $pengiriman->laporan?->kode ?? '-' }}
+                                <div class="cell-stack">
+                                    <span class="mono">{{ $angka($pengiriman->alokasi_tangki_liter) }} liter</span>
+                                    <small class="mono">Distribusi {{ $jadwal->format('d/m/Y') }}</small>
+                                </div>
                             </td>
-
                             <td>
-                                {{ $pengiriman->laporan?->alamat ?? '-' }}
+                                {{-- PBI-27: data lama sebelum pencatatan verifikasi memakai nama petugas penetapan --}}
+                                <div class="cell-stack">
+                                    <span>{{ $pengiriman->petugas_verifikasi ?? $pengiriman->petugas_bpbd }}</span>
+                                    <small class="mono">{{ $pengiriman->diverifikasi_at?->format('d/m/Y H.i') ?? '—' }}</small>
+                                </div>
                             </td>
-
                             <td>
-                                {{ number_format(
-                                    $pengiriman->laporan?->jumlah_kk_terdampak ?? 0,
-                                    0,
-                                    ',',
-                                    '.'
-                                ) }} KK
-                            </td>
-
-                            <td>
-                                {{ number_format(
-                                    $pengiriman->alokasi_tangki_liter,
-                                    0,
-                                    ',',
-                                    '.'
-                                ) }} Liter
-                            </td>
-
-                            <td>
-                                {{ $pengiriman->petugas_verifikasi ?? '-' }}
-                            </td>
-
-                            <td>
-                                {{ $pengiriman->diverifikasi_at?->format('d/m/Y H:i') ?? '-' }}
-                            </td>
-
-                            <td>
-                                <span>
+                                <span class="pill {{ $statusClasses[$pengiriman->status_bantuan] ?? '' }}">
                                     {{ $pengiriman->status_bantuan }}
                                 </span>
                             </td>
-
-                            <td>
-                                <a href="{{ route(
-                                    'bpbd.pengiriman.show',
-                                    $pengiriman
-                                ) }}"
-                                style="color:#176b55; font-weight:600; text-decoration:none;">
-                                    Detail
-                                </a>
-                            </td>
+                            <td><a href="{{ route('bpbd.pengiriman.show', $pengiriman) }}" class="link">Detail ›</a></td>
                         </tr>
-
                     @endforeach
-
                 </tbody>
-
             </table>
-
         </div>
 
-        <div style="margin-top:20px;">
-            {{ $daftarPengiriman->links() }}
-        </div>
+        <div class="pager">
+            <span>Menampilkan {{ $daftarPengiriman->firstItem() }}–{{ $daftarPengiriman->lastItem() }} dari {{ $daftarPengiriman->total() }} pengiriman</span>
+            @if ($daftarPengiriman->hasPages())
+                <div class="pager-links">
+                    @if ($daftarPengiriman->onFirstPage())
+                        <span class="disabled">‹ Sebelumnya</span>
+                    @else
+                        <a href="{{ $daftarPengiriman->previousPageUrl() }}">‹ Sebelumnya</a>
+                    @endif
 
+                    <span class="current">Halaman {{ $daftarPengiriman->currentPage() }} dari {{ $daftarPengiriman->lastPage() }}</span>
+
+                    @if ($daftarPengiriman->hasMorePages())
+                        <a href="{{ $daftarPengiriman->nextPageUrl() }}">Berikutnya ›</a>
+                    @else
+                        <span class="disabled">Berikutnya ›</span>
+                    @endif
+                </div>
+            @endif
+        </div>
     @endif
-
-</div>
-
 @endsection
