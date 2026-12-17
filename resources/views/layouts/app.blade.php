@@ -21,7 +21,7 @@
             ['label' => 'Laporan Masuk',         'route' => 'bpbd.laporan.index',  'icon' => 'inbox', 'badge' => $incomingReportCount ?? 0],
             ['label' => 'Peta Krisis',           'route' => 'bpbd.peta.index',     'icon' => 'map'],
             ['label' => 'Penetapan Bantuan',     'route' => 'bpbd.penetapan.index','icon' => 'flag'],
-            ['label' => 'Verifikasi Pengiriman', 'route' => null,'icon' => 'check'],
+            ['label' => 'Verifikasi Pengiriman', 'route' => 'bpbd.pengiriman.index', 'icon' => 'check', 'active' => 'bpbd.pengiriman.*'],
         ]
         : [
             ['label' => 'Ringkasan',       'route' => 'rt.dashboard',     'icon' => 'grid'],
