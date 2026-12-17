@@ -15,6 +15,7 @@ use App\Http\Controllers\Bpbd\VerifikasiBantuanController;
 use App\Http\Controllers\Rt\DashboardController as RtDashboardController;
 use App\Http\Controllers\Rt\LaporanController;
 use App\Http\Controllers\Rt\PenerimaanLaporanController;
+use App\Http\Controllers\Bpbd\PengirimanTerverifikasiController;
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -47,6 +48,12 @@ Route::middleware(['auth', EnsureRole::class . ':bpbd'])
         Route::get('/penetapan/{penetapan}', [DetailPenetapanController::class, 'show'])->whereNumber('penetapan')->name('penetapan.show');
         Route::post('/penetapan/{penetapan}/verifikasi', [VerifikasiBantuanController::class, 'store'])->whereNumber('penetapan')->name('penetapan.verifikasi');
 
+        // PBI-28: Daftar pengiriman terverifikasi
+        Route::get('/pengiriman-terverifikasi', [
+        PengirimanTerverifikasiController::class,'index'])->name('pengiriman.index');
+        // PBI-28: Detail pengiriman terverifikasi
+        Route::get('/pengiriman-terverifikasi/{penetapan}', [PengirimanTerverifikasiController::class,'show'])->whereNumber('penetapan')->name('pengiriman.show');
+        
         // PBI-24: ubah atau batalkan penetapan bantuan
         Route::put('/penetapan/{penetapan}', [KelolaPenetapanController::class, 'update'])->whereNumber('penetapan')->name('penetapan.update');
         Route::post('/penetapan/{penetapan}/batal', [KelolaPenetapanController::class, 'cancel'])->whereNumber('penetapan')->name('penetapan.batal');
