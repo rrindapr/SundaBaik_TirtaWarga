@@ -44,6 +44,8 @@
                 {{ $penetapan->status_bantuan }}
             </span>
             <a href="{{ route('bpbd.penetapan.show', $penetapan) }}" class="btn-sm">Buka halaman penetapan</a>
+            {{-- PBI-29: unduh hasil verifikasi sebagai dokumen administrasi --}}
+            <a href="{{ route('bpbd.pengiriman.pdf', $penetapan) }}" class="btn-primary" download>@include('partials.icon', ['name' => 'export']) Unduh PDF</a>
         </div>
     </div>
 
