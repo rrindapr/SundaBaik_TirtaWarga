@@ -3,45 +3,42 @@
 namespace App\Http\Controllers\Rt;
 
 use App\Http\Controllers\Controller;
+use App\Models\LaporanPaceklik;
+use App\Models\ReportNotification;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $user = $request->user();
+
+        $allReports = $user->laporan()
+            ->orderByDesc('tanggal_lapor')
+            ->orderByDesc('id')
+            ->get();
+
+        $sentThisMonth = $allReports
+            ->filter(fn ($report) => $report->tanggal_lapor?->isSameMonth(now()))
+            ->count();
+
+        $completed = $allReports->where('status', LaporanPaceklik::STATUS_SELESAI)->count();
+
         $stats = [
-            ['label' => 'Laporan dikirim',   'value' => '6', 'note' => '+2 laporan bulan ini'],
-            ['label' => 'Sedang diproses',   'value' => '2', 'note' => 'Menunggu tindak lanjut BPBD'],
-            ['label' => 'Selesai ditangani', 'value' => '4', 'note' => 'Bantuan sudah diterima'],
+            ['label' => 'Laporan dikirim',   'value' => $allReports->count(),              'note' => '+' . $sentThisMonth . ' laporan bulan ini'],
+            ['label' => 'Sedang diproses',   'value' => $allReports->count() - $completed, 'note' => 'Menunggu tindak lanjut BPBD'],
+            ['label' => 'Selesai ditangani', 'value' => $completed,                        'note' => 'Bantuan sudah disalurkan'],
         ];
 
-        //(step) 1 = Menunggu, 2 = Diverifikasi, 3 = Selesai
-        $latestReport = [
-            'code'     => 'LP-2026-0048',
-            'sentAt'   => '30 Okt 2026, 08.15',
-            'address'  => 'Jl. Antapani Lama No. 12, RT 05/RW 09',
-            'affected' => 42,
-            'step'     => 2, 
-            'timeline' => [
-                ['title' => 'Laporan dikirim',   'time' => '30 Okt, 08.15'],
-                ['title' => 'Diverifikasi BPBD', 'time' => '30 Okt, 19.40'],
-                ['title' => 'Bantuan selesai',   'time' => '—'],
-            ],
-        ];
-
-        $reports = [
-            ['code' => 'LP-2026-0048', 'date' => '30 Okt 2026', 'address' => 'Jl. Antapani Lama No. 12', 'affected' => 42, 'status' => 'Diverifikasi'],
-            ['code' => 'LP-2026-0041', 'date' => '27 Okt 2026', 'address' => 'Gg. Sukaasih II',           'affected' => 18, 'status' => 'Menunggu'],
-            ['code' => 'LP-2026-0029', 'date' => '20 Okt 2026', 'address' => 'Jl. Antapani Lama No. 12', 'affected' => 37, 'status' => 'Selesai'],
-            ['code' => 'LP-2026-0017', 'date' => '12 Okt 2026', 'address' => 'Jl. Purwakarta Blok C',     'affected' => 25, 'status' => 'Selesai'],
-        ];
-
-        $notifications = [
-            ['title' => 'LP-2026-0048 diverifikasi', 'message' => 'BPBD memverifikasi pengiriman bantuan ke wilayah Anda.', 'time' => '30 Okt, 19.40', 'isUnread' => true],
-            ['title' => 'LP-2026-0041 diterima',     'message' => 'Laporan masuk antrean dan menunggu penetapan BPBD.',    'time' => '27 Okt, 10.02', 'isUnread' => true],
-            ['title' => 'LP-2026-0029 selesai',      'message' => 'Penanganan bantuan air bersih telah selesai.',           'time' => '21 Okt, 16.25', 'isUnread' => false],
-        ];
-
-        return view('rt.dashboard', compact('stats', 'latestReport', 'reports', 'notifications'));
+        return view('rt.dashboard', [
+            'stats'         => $stats,
+            'latestReport'  => $allReports->first(),
+            'reports'       => $allReports->take(5),
+            'notifications' => ReportNotification::forUser($user)
+                ->latest()
+                ->orderByDesc('id')
+                ->take(3)
+                ->get(),
+        ]);
     }
 }

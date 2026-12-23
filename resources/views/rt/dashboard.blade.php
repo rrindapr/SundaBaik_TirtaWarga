@@ -4,8 +4,8 @@
 
 @section('content')
     @php
-        $statusClasses = [1 => 'menunggu', 2 => 'diverifikasi', 3 => 'selesai'];
-        $statusLabels  = [1 => 'Menunggu', 2 => 'Diverifikasi', 3 => 'Selesai'];
+        $statusLabels  = \App\Models\LaporanPaceklik::STATUS_LABELS;
+        $statusClasses = array_map('strtolower', $statusLabels);
     @endphp
 
     <div class="page-head">
@@ -15,14 +15,13 @@
         </div>
         <a href="{{ route('rt.laporan.create') }}" class="btn-primary">@include('partials.icon', ['name' => 'plus']) Kirim Laporan</a>
     </div>
-  {{-- PBI-03: konfirmasi laporan berhasil dikirim --}}
-  
+
     @include('partials.laporan-flash')
 
     <nav class="tabs">
-        <a href="#" class="active">Ringkasan</a>
-        <a href="#">Riwayat Laporan</a>
-       <a href="{{ route('rt.notifikasi.index') }}">Notifikasi</a>
+        <a href="{{ route('rt.dashboard') }}" class="active">Ringkasan</a>
+        <a href="{{ route('rt.laporan.index') }}">Riwayat Laporan</a>
+        <a href="{{ route('rt.notifikasi.index') }}">Notifikasi</a>
     </nav>
 
     <div class="kpi-row">
@@ -35,64 +34,77 @@
         @endforeach
     </div>
 
-    <section class="section">
-        <div class="section-head">
-            <h2 class="section-title">Laporan Terakhir</h2>
-            <span class="pill {{ $statusClasses[$latestReport['step']] }}">{{ $statusLabels[$latestReport['step']] }}</span>
-        </div>
-        <div class="card tracker">
-            <div class="tracker-head">
-                <div>
-                    <h3 class="mono">{{ $latestReport['code'] }}</h3>
-                    <p>{{ $latestReport['address'] }} · {{ $latestReport['affected'] }} KK terdampak</p>
-                </div>
-                <p>Dikirim {{ $latestReport['sentAt'] }}</p>
+    @if ($latestReport)
+        @php
+            $timeline = [
+                ['title' => 'Laporan dikirim',   'time' => $latestReport->tanggal_lapor],
+                ['title' => 'Diverifikasi BPBD', 'time' => $latestReport->diverifikasi_at],
+                ['title' => 'Bantuan selesai',   'time' => $latestReport->selesai_at],
+            ];
+        @endphp
+
+        <section class="section">
+            <div class="section-head">
+                <h2 class="section-title">Laporan Terakhir</h2>
+                <span class="pill {{ $statusClasses[$latestReport->status] }}">{{ $statusLabels[$latestReport->status] }}</span>
             </div>
-            <div class="steps">
-                @foreach ($latestReport['timeline'] as $index => $item)
-                    @php
-                        $stepNumber = $index + 1;
-                        $stepClass = $stepNumber < $latestReport['step']
-                            ? 'done'
-                            : ($stepNumber === $latestReport['step'] ? 'done current' : '');
-                    @endphp
-                    <div class="step {{ $stepClass }}">
-                        <span class="node">@if ($stepNumber <= $latestReport['step'])<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>@endif</span>
-                        <strong>{{ $item['title'] }}</strong>
-                        <small>{{ $item['time'] }}</small>
+            <div class="card tracker">
+                <div class="tracker-head">
+                    <div>
+                        <h3 class="mono"><a href="{{ route('rt.laporan.show', $latestReport->kode) }}">{{ $latestReport->kode }}</a></h3>
+                        <p>{{ $latestReport->alamat }} · {{ $latestReport->jumlah_kk_terdampak }} KK terdampak</p>
                     </div>
-                @endforeach
+                    <p>Dikirim {{ $latestReport->tanggal_lapor?->format('d/m/Y H:i') ?? '—' }}</p>
+                </div>
+                <div class="steps">
+                    @foreach ($timeline as $index => $item)
+                        @php
+                            $stepNumber = $index + 1;
+                            $stepClass = $stepNumber < $latestReport->status
+                                ? 'done'
+                                : ($stepNumber === $latestReport->status ? 'done current' : '');
+                        @endphp
+                        <div class="step {{ $stepClass }}">
+                            <span class="node">@if ($stepNumber <= $latestReport->status)<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>@endif</span>
+                            <strong>{{ $item['title'] }}</strong>
+                            <small>{{ $item['time']?->format('d/m/Y H:i') ?? '—' }}</small>
+                        </div>
+                    @endforeach
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
+    @endif
 
     <div class="split">
         <div>
             <div class="selects">
-                <span class="select">Urutkan: <strong>Terbaru</strong> @include('partials.icon', ['name' => 'chevron'])</span>
-                <span class="select">Status: <strong>Semua</strong> @include('partials.icon', ['name' => 'chevron'])</span>
+                <span class="select">Menampilkan: <strong>5 laporan terbaru</strong></span>
             </div>
             <div class="card table-wrap">
                 <table class="data">
                     <thead>
                         <tr>
-                            <th>↓ ID Laporan</th>
-                            <th>↓ Tanggal</th>
-                            <th>↓ Alamat</th>
-                            <th>↓ Terdampak</th>
-                            <th>↓ Status</th>
+                            <th>ID Laporan</th>
+                            <th>Tanggal</th>
+                            <th>Alamat</th>
+                            <th>Terdampak</th>
+                            <th>Status</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($reports as $report)
+                        @forelse ($reports as $report)
                             <tr>
-                                <td class="mono"><strong>{{ $report['code'] }}</strong></td>
-                                <td>{{ $report['date'] }}</td>
-                                <td>{{ $report['address'] }}</td>
-                                <td class="mono">{{ $report['affected'] }} KK</td>
-                                <td><span class="pill {{ strtolower($report['status']) }}">{{ $report['status'] }}</span></td>
+                                <td class="mono"><strong><a href="{{ route('rt.laporan.show', $report->kode) }}">{{ $report->kode }}</a></strong></td>
+                                <td>{{ $report->tanggal_lapor?->format('d/m/Y') ?? '—' }}</td>
+                                <td>{{ $report->alamat }}</td>
+                                <td class="mono">{{ $report->jumlah_kk_terdampak }} KK</td>
+                                <td><span class="pill {{ $statusClasses[$report->status] }}">{{ $statusLabels[$report->status] }}</span></td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="5">Belum ada laporan.</td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
@@ -104,16 +116,20 @@
                 <a href="{{ route('rt.notifikasi.index') }}">Lihat semua</a>
             </div>
             <div class="notif-list">
-                @foreach ($notifications as $notification)
-                    <div class="notif {{ $notification['isUnread'] ? 'unread' : '' }}">
+                @forelse ($notifications as $notification)
+                    <div class="notif {{ $notification->read_at ? '' : 'unread' }}">
                         <span class="dot"></span>
                         <div>
-                            <strong>{{ $notification['title'] }}</strong>
-                            <p>{{ $notification['message'] }}</p>
-                            <small>{{ $notification['time'] }}</small>
+                            <strong>{{ $notification->title }}</strong>
+                            <p>{{ $notification->message }}</p>
+                            <small>{{ $notification->created_at->format('d/m/Y H:i') }}</small>
                         </div>
                     </div>
-                @endforeach
+                @empty
+                    <div class="notif">
+                        <div><p>Belum ada notifikasi.</p></div>
+                    </div>
+                @endforelse
             </div>
         </div>
     </div>

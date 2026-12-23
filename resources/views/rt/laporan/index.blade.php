@@ -8,8 +8,8 @@
 
     @php
         // Kolom status di database berupa angka (lihat migration laporan_paceklik).
-        $statusLabels  = [1 => 'Menunggu', 2 => 'Diverifikasi', 3 => 'Selesai'];
-        $statusClasses = [1 => 'menunggu', 2 => 'diverifikasi', 3 => 'selesai'];
+        $statusLabels  = \App\Models\LaporanPaceklik::STATUS_LABELS;
+        $statusClasses = array_map('strtolower', $statusLabels);
     @endphp
 
     <div class="page-head">
