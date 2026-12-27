@@ -8,25 +8,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ReportNotification extends Model
 {
-    protected $table = 'report_notifications';
+    protected $guarded = ['id'];
 
-    protected $fillable = [
-        'user_id',
-        'laporan_id',
-        'status_log_id',
-        'status',
-        'title',
-        'message',
-        'read_at',
+    protected $casts = [
+        'status'  => 'integer',
+        'read_at' => 'datetime',
     ];
-
-    protected function casts(): array
-    {
-        return [
-            'status'  => 'integer',
-            'read_at' => 'datetime',
-        ];
-    }
 
     public function user(): BelongsTo
     {

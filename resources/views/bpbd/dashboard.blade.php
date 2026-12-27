@@ -11,31 +11,18 @@
     </div>
 
     <nav class="tabs">
-        <a href="#" class="active">Ringkasan</a>
+        <a href="{{ route('bpbd.dashboard') }}" class="active">Ringkasan</a>
         <a href="{{ route('bpbd.laporan.index') }}">Laporan Masuk</a>
-        <a href="#">Peta Krisis</a>
-        <a href="#">Penetapan</a>
+        <a href="{{ route('bpbd.peta.index') }}">Peta Krisis</a>
+        <a href="{{ route('bpbd.penetapan.index') }}">Penetapan</a>
     </nav>
-
-    <div class="toolbar">
-        <div class="chips">
-            <button type="button" class="chip on">@include('partials.icon', ['name' => 'calendar']) Minggu ini</button>
-            <button type="button" class="chip">@include('partials.icon', ['name' => 'pin']) Kecamatan</button>
-            <button type="button" class="chip">@include('partials.icon', ['name' => 'users']) Ketua RT</button>
-            <button type="button" class="chip">@include('partials.icon', ['name' => 'status']) Status</button>
-        </div>
-        <div class="actions">
-            <a href="#" class="action">Ekspor @include('partials.icon', ['name' => 'export'])</a>
-            <a href="#" class="action">Simpan laporan @include('partials.icon', ['name' => 'bookmark'])</a>
-        </div>
-    </div>
 
     <div class="kpi-row">
         @foreach ($mainStats as $stat)
             <div class="kpi">
                 <div class="kpi-label">{{ $stat['label'] }}</div>
                 <div class="kpi-value mono">{{ $stat['value'] }}</div>
-                <div class="kpi-note"><span class="{{ $stat['isGood'] ? 'up' : 'down' }}">{{ $stat['change'] }}</span> dibanding minggu lalu</div>
+                <div class="kpi-note">{{ $stat['note'] }}</div>
             </div>
         @endforeach
     </div>
@@ -45,7 +32,7 @@
             <div class="kpi">
                 <div class="kpi-label">Status: {{ $stat['label'] }}</div>
                 <div class="kpi-value mono">{{ $stat['value'] }} <span style="font-size:18px;color:var(--muted);font-weight:600">laporan</span></div>
-                <div class="kpi-note"><span class="{{ $stat['isGood'] ? 'up' : 'down' }}">{{ $stat['change'] }}</span> dibanding minggu lalu</div>
+                <div class="kpi-note">{{ $stat['note'] }}</div>
             </div>
         @endforeach
     </div>
@@ -89,50 +76,52 @@
     </section>
 
     @php
-        // Warna tiap wilayah + potongan diagram donat (conic-gradient).
         $colors = ['coral' => 'var(--coral)', 'blue' => 'var(--blue)', 'green' => 'var(--green)', 'pink' => 'var(--pink)'];
         $start = 0;
         $slices = [];
         foreach ($areas as $area) {
-            $end = $start + $area['percent'];
+            $end = $start + ($totalAffected > 0 ? $area['affected'] / $totalAffected * 100 : 0);
             $slices[] = $colors[$area['color']] . ' ' . $start . '% ' . $end . '%';
             $start = $end;
         }
+        $slices[] = 'var(--line) ' . $start . '% 100%';
         $topArea = $areas[0] ?? null;
     @endphp
 
     <div class="split">
         <div>
             <div class="selects">
-                <span class="select">Kelompokkan: <strong>Kelurahan</strong> @include('partials.icon', ['name' => 'chevron'])</span>
-                <span class="select">Tampilkan: <strong>Terdampak</strong> @include('partials.icon', ['name' => 'chevron'])</span>
+                <span class="select">Kelompokkan: <strong>Wilayah RT</strong></span>
+                <span class="select">Urutkan: <strong>Terdampak terbanyak</strong></span>
             </div>
             <div class="card table-wrap">
                 <table class="data">
                     <thead>
                         <tr>
-                            <th>↓ Wilayah</th>
-                            <th>↓ %</th>
-                            <th>↓ Terdampak</th>
-                            <th>↓ Status</th>
-                            <th></th>
+                            <th>Wilayah</th>
+                            <th>%</th>
+                            <th>Terdampak</th>
+                            <th>Status</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($areas as $area)
+                        @forelse ($areas as $area)
                             <tr>
                                 <td>
                                     <div class="cell-user">
                                         <span class="ring {{ $area['color'] }}">{{ $area['reports'] }}</span>
-                                        <div>{{ $area['name'] }}<small>Kec. {{ $area['district'] }}</small></div>
+                                        <div>{{ $area['name'] }}<small>{{ $area['reports'] }} laporan</small></div>
                                     </div>
                                 </td>
                                 <td class="mono">{{ $area['percent'] }}%</td>
                                 <td class="mono">{{ number_format($area['affected'], 0, ',', '.') }} KK</td>
                                 <td><span class="pill {{ strtolower($area['status']) }}">{{ $area['status'] }}</span></td>
-                                <td class="more">···</td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="4">Belum ada laporan.</td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>

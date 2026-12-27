@@ -3,86 +3,139 @@
 namespace App\Http\Controllers\Bpbd;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 use App\Models\LaporanPaceklik;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class DashboardController extends Controller
 {
+    private const AREA_COLORS = ['coral', 'blue', 'green', 'pink'];
+
     public function index()
     {
-        // 1. Data Statistik dari Teman Kelompok
-        $mainStats = [
-            ['label' => 'Total laporan',           'value' => '48',        'change' => '+20%', 'isGood' => true],
-            ['label' => 'Warga terdampak',         'value' => '1.284 KK',  'change' => '+12%', 'isGood' => false],
-            ['label' => 'Rata-rata waktu tanggap', 'value' => '18 j 40 m', 'change' => '-35%', 'isGood' => true],
+        $reports = LaporanPaceklik::with('user')->get();
+        $weekStart = now()->startOfWeek(Carbon::MONDAY);
+        $weeklyChart = $this->weeklyChart($reports, $weekStart);
+
+        $highest = max(
+            collect($weeklyChart)->max('received'),
+            collect($weeklyChart)->max('completed')
+        );
+
+        return view('bpbd.dashboard', [
+            'mainStats'     => $this->mainStats($reports, $weekStart),
+            'statusStats'   => $this->statusStats($reports, $weekStart),
+            'weeklyChart'   => $weeklyChart,
+            'chartMax'      => max(5, (int) ceil($highest / 5) * 5),
+            'areas'         => $this->areas($reports),
+            'totalAffected' => $reports->sum('jumlah_kk_terdampak'),
+        ]);
+    }
+
+    private function mainStats(Collection $reports, Carbon $weekStart): array
+    {
+        $newReports = $reports->where('tanggal_lapor', '>=', $weekStart);
+        $verified = $reports->filter(fn ($report) => $report->tanggal_lapor && $report->diverifikasi_at);
+
+        return [
+            [
+                'label' => 'Total laporan',
+                'value' => $this->number($reports->count()),
+                'note'  => '+' . $newReports->count() . ' minggu ini',
+            ],
+            [
+                'label' => 'Warga terdampak',
+                'value' => $this->number($reports->sum('jumlah_kk_terdampak')) . ' KK',
+                'note'  => '+' . $this->number($newReports->sum('jumlah_kk_terdampak')) . ' KK minggu ini',
+            ],
+            [
+                'label' => 'Rata-rata waktu tanggap',
+                'value' => $this->averageResponse($verified),
+                'note'  => 'dari ' . $verified->count() . ' laporan terverifikasi',
+            ],
+        ];
+    }
+
+    private function statusStats(Collection $reports, Carbon $weekStart): array
+    {
+        $dateColumns = [
+            LaporanPaceklik::STATUS_MENUNGGU     => 'tanggal_lapor',
+            LaporanPaceklik::STATUS_DIVERIFIKASI => 'diverifikasi_at',
+            LaporanPaceklik::STATUS_SELESAI      => 'selesai_at',
         ];
 
-        $statusStats = [
-            ['label' => 'Menunggu',     'value' => '14', 'change' => '+8%',  'isGood' => false],
-            ['label' => 'Diverifikasi', 'value' => '21', 'change' => '+15%', 'isGood' => true],
-            ['label' => 'Selesai',      'value' => '13', 'change' => '+30%', 'isGood' => true],
-        ];
+        $stats = [];
 
-        $weeklyChart = [
-            ['day' => 'Sen, 26 Okt', 'received' => 3,  'completed' => 1],
-            ['day' => 'Sel, 27 Okt', 'received' => 8,  'completed' => 2],
-            ['day' => 'Rab, 28 Okt', 'received' => 10, 'completed' => 0],
-            ['day' => 'Kam, 29 Okt', 'received' => 5,  'completed' => 3],
-            ['day' => 'Jum, 30 Okt', 'received' => 8,  'completed' => 1],
-            ['day' => 'Sab, 31 Okt', 'received' => 5,  'completed' => 3],
-            ['day' => 'Min, 1 Nov',  'received' => 0,  'completed' => 0],
-        ];
+        foreach (LaporanPaceklik::STATUS_LABELS as $status => $label) {
+            $matching = $reports->where('status', $status);
 
-        $areas = [
-            ['name' => 'Antapani Kidul', 'district' => 'Antapani',     'reports' => 12, 'affected' => 412, 'status' => 'Menunggu',     'color' => 'coral'],
-            ['name' => 'Sukamiskin',     'district' => 'Arcamanik',    'reports' => 10, 'affected' => 356, 'status' => 'Diverifikasi', 'color' => 'blue'],
-            ['name' => 'Babakan Sari',   'district' => 'Kiaracondong', 'reports' => 9,  'affected' => 268, 'status' => 'Diverifikasi', 'color' => 'green'],
-            ['name' => 'Cicaheum',       'district' => 'Kiaracondong', 'reports' => 7,  'affected' => 248, 'status' => 'Selesai',      'color' => 'pink'],
-        ];
-
-        $totalAffected = array_sum(array_column($areas, 'affected'));
-
-        foreach ($areas as &$area) {
-            $area['percent'] = $totalAffected > 0 ? round($area['affected'] / $totalAffected * 100) : 0;
-        }
-        unset($area);
-
-        $chartMax = 10;
-
-        // 2. Data Laporan Tugas Rinda (PBI-13) - Dibuat aman dari error kolom
-        $daftarLaporan = collect([]);
-
-        if (class_exists(LaporanPaceklik::class) && Schema::hasTable('laporan_paceklik')) {
-            $query = LaporanPaceklik::query();
-
-            // Cek jika relasi penetapan ada
-            if (method_exists(LaporanPaceklik::class, 'penetapanAktif')) {
-                $query->with('penetapanAktif');
-            }
-
-            // Hanya urutkan berdasarkan tingkat_keparahan JIKA kolomnya sudah ada
-            if (Schema::hasColumn('laporan_paceklik', 'tingkat_keparahan')) {
-                $query->orderByRaw("
-                    CASE tingkat_keparahan
-                        WHEN 'Kritis' THEN 1
-                        WHEN 'Sedang' THEN 2
-                        WHEN 'Rendah' THEN 3
-                        ELSE 4
-                    END ASC
-                ");
-            }
-
-            // Urutkan data dari yang paling baru
-            $daftarLaporan = $query->orderBy('created_at', 'desc')->get();
+            $stats[] = [
+                'label' => $label,
+                'value' => $this->number($matching->count()),
+                'note'  => '+' . $matching->where($dateColumns[$status], '>=', $weekStart)->count() . ' minggu ini',
+            ];
         }
 
-        $petugasAktif = auth()->user()->name ?? 'Marpaung Rinda Puspa Rani';
+        return $stats;
+    }
 
-        // 3. Kirim ke view
-        return view('bpbd.dashboard', compact(
-            'mainStats', 'statusStats', 'weeklyChart', 'areas', 'totalAffected', 'chartMax',
-            'daftarLaporan', 'petugasAktif'
+    private function weeklyChart(Collection $reports, Carbon $weekStart): array
+    {
+        $days = [];
+
+        for ($i = 0; $i < 7; $i++) {
+            $date = $weekStart->copy()->addDays($i);
+
+            $days[] = [
+                'day'       => $date->locale('id')->translatedFormat('D, j M'),
+                'received'  => $reports->filter(fn ($report) => $report->tanggal_lapor?->isSameDay($date))->count(),
+                'completed' => $reports->filter(fn ($report) => $report->selesai_at?->isSameDay($date))->count(),
+            ];
+        }
+
+        return $days;
+    }
+
+    private function areas(Collection $reports): array
+    {
+        $total = $reports->sum('jumlah_kk_terdampak');
+
+        return $reports
+            ->groupBy('user_id')
+            ->map(function (Collection $group) use ($total) {
+                $affected = $group->sum('jumlah_kk_terdampak');
+
+                return [
+                    'name'     => Str::after($group->first()->user->name, 'Ketua RT '),
+                    'reports'  => $group->count(),
+                    'affected' => $affected,
+                    'percent'  => $total > 0 ? round($affected / $total * 100) : 0,
+                    'status'   => LaporanPaceklik::STATUS_LABELS[$group->min('status')],
+                ];
+            })
+            ->sortByDesc('affected')
+            ->take(count(self::AREA_COLORS))
+            ->values()
+            ->map(fn (array $area, int $index) => $area + ['color' => self::AREA_COLORS[$index]])
+            ->all();
+    }
+
+    private function averageResponse(Collection $verified): string
+    {
+        if ($verified->isEmpty()) {
+            return '—';
+        }
+
+        $minutes = (int) round($verified->avg(
+            fn ($report) => $report->tanggal_lapor->diffInMinutes($report->diverifikasi_at)
         ));
+
+        return intdiv($minutes, 60) . ' j ' . ($minutes % 60) . ' m';
+    }
+
+    private function number(int $value): string
+    {
+        return number_format($value, 0, ',', '.');
     }
 }
